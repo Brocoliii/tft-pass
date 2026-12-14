@@ -4,40 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BROCOLII TFT | บริการรับจ้างเก็บพาส Prismatic Tour & อีเวนต์ TFT</title>
-    <!-- Google Fonts: Kanit & Inter -->
+    <meta name="description" content="บริการรับจ้างเก็บเลเวล TFT Pass Prismatic Tour LV.1-40 ภารกิจขอบคุณ 20 เกมรับ Chibi Mythic และคอลเลกชันทัวร์ 360 แต้ม เล่นมือ 100% ปลอดภัย">
+
+    <!-- Fonts: Prompt & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Tesseract.js OCR for Slip Text Verification -->
+
+    <!-- Tesseract.js & ExifReader for Slip Verification -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exifreader@4.22.1/dist/exif-reader.min.js"></script>
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'Kanit', 'sans-serif'],
-                        display: ['Kanit', 'sans-serif'],
+                        sans: ['Inter', 'Prompt', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
                     },
                     colors: {
                         hex: {
-                            dark: '#070A19',
-                            navy: '#0D132B',
-                            card: '#131B3A',
-                            prism: '#A855F7',
-                            teal: '#0AC8B9',
+                            dark: '#070B19',
+                            panel: '#0E152B',
+                            card: '#131C38',
                             gold: '#C89B3C',
-                            goldBright: '#F5C45E',
-                            goldLight: '#FDE68A'
+                            goldBright: '#F0E6D2',
+                            teal: '#0AC8B9',
+                            tealDark: '#0397AB'
                         }
                     },
                     boxShadow: {
-                        'hex-gold': '0 0 25px -5px rgba(245, 196, 94, 0.35)',
-                        'hex-prism': '0 0 30px -5px rgba(168, 85, 247, 0.35)',
+                        'hex-gold': '0 0 25px rgba(200, 155, 60, 0.25)',
+                        'hex-teal': '0 0 25px rgba(10, 200, 185, 0.22)'
                     }
                 }
             }
@@ -46,395 +51,324 @@
 
     <style>
         body {
-            background-color: #070A19;
-            background-image: 
-                radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.16) 0%, transparent 40%),
-                radial-gradient(circle at 85% 25%, rgba(10, 200, 185, 0.14) 0%, transparent 40%),
-                radial-gradient(circle at 50% 85%, rgba(200, 155, 60, 0.1) 0%, transparent 45%);
+            background-color: #070B19;
             color: #F8FAFC;
+            font-family: 'Prompt', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .hex-bg-pattern {
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(10, 200, 185, 0.14), transparent 35%),
+                radial-gradient(circle at 85% 20%, rgba(200, 155, 60, 0.16), transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(14, 21, 43, 0.9), #070B19 75%);
         }
         .hex-card {
-            background: linear-gradient(145deg, rgba(19, 27, 58, 0.92), rgba(13, 19, 43, 0.95));
-            border: 1px solid rgba(168, 85, 247, 0.25);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
-            transition: all 0.25s ease;
+            background: linear-gradient(145deg, rgba(19, 28, 56, 0.92), rgba(10, 16, 34, 0.96));
+            border: 1px solid rgba(200, 155, 60, 0.25);
+            backdrop-filter: blur(12px);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
         .hex-card:hover {
-            border-color: rgba(245, 196, 94, 0.5);
-            transform: translateY(-2px);
+            border-color: rgba(200, 155, 60, 0.55);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 20px rgba(200, 155, 60, 0.12);
         }
         .hex-btn-gold {
-            background: linear-gradient(135deg, #F5C45E 0%, #C89B3C 100%);
-            color: #070A19;
+            background: linear-gradient(135deg, #D4A84B 0%, #B38328 100%);
+            color: #070B19;
+            font-weight: 700;
             transition: all 0.2s ease;
         }
         .hex-btn-gold:hover {
             filter: brightness(1.08);
-            box-shadow: 0 0 20px rgba(245, 196, 94, 0.45);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(200, 155, 60, 0.35);
         }
         .hex-btn-teal {
-            background: linear-gradient(135deg, rgba(10, 200, 185, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);
+            background: linear-gradient(135deg, rgba(10, 200, 185, 0.18), rgba(3, 151, 171, 0.28));
             border: 1px solid rgba(10, 200, 185, 0.5);
-            color: #5EEAD4;
+            color: #99F6E4;
             transition: all 0.2s ease;
         }
         .hex-btn-teal:hover {
-            background: linear-gradient(135deg, rgba(10, 200, 185, 0.32) 0%, rgba(168, 85, 247, 0.32) 100%);
+            background: linear-gradient(135deg, rgba(10, 200, 185, 0.28), rgba(3, 151, 171, 0.4));
             color: #FFFFFF;
         }
         input[type="range"] {
-            accent-color: #F5C45E;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: #1E293B;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #F0E6D2;
+            border: 3px solid #C89B3C;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(200, 155, 60, 0.6);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #F0E6D2;
+            border: 3px solid #C89B3C;
+            cursor: pointer;
         }
     </style>
 </head>
-<body class="antialiased selection:bg-hex-prism selection:text-white overflow-x-hidden">
+<body class="hex-bg-pattern min-h-screen flex flex-col antialiased selection:bg-amber-400/30 selection:text-amber-200">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- #region 1. NAVBAR (แถบเมนูด้านบน & สถานะคิว) -->
+    <nav class="sticky top-0 z-40 border-b border-amber-500/20 bg-[#070B19]/90 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-[#070B19] font-extrabold shadow-hex-gold">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span id="brand-name-display" class="font-display font-extrabold text-base sm:text-lg tracking-wide text-white group-hover:text-amber-300 transition">BROCOLII TFT</span>
+                    <span class="hidden sm:block text-[10px] text-amber-300/80 -mt-1">PRISMATIC TOUR PASS SERVICE</span>
+                </div>
+            </a>
 
-    <!-- Navigation Bar -->
-    <nav class="sticky top-0 z-40 bg-hex-dark/90 backdrop-blur-md border-b border-hex-prism/30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 sm:h-20">
-                <!-- Brand Logo -->
-                <div class="flex items-center gap-3 select-none">
-                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-hex-prism via-hex-teal to-hex-gold p-[1.5px] shadow-hex-prism flex-shrink-0">
-                        <div class="w-full h-full bg-hex-navy rounded-[10px] flex items-center justify-center">
-                            <svg class="w-6 h-6 text-hex-goldBright" viewBox="0 0 24 24" fill="none">
-                                <path d="M12 2L14.8 8.5L21.5 9.2L16.4 13.8L17.9 20.5L12 17L6.1 20.5L7.6 13.8L2.5 9.2L9.2 8.5L12 2Z" fill="url(#prismLogoGrad)" stroke="#F5C45E" stroke-width="1.2"/>
-                                <defs>
-                                    <linearGradient id="prismLogoGrad" x1="2" y1="2" x2="22" y2="21" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#A855F7"/>
-                                        <stop offset="0.5" stop-color="#0AC8B9"/>
-                                        <stop offset="1" stop-color="#F5C45E"/>
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span id="brand-name-display" class="font-display font-bold text-lg sm:text-xl tracking-wide bg-gradient-to-r from-hex-goldLight via-hex-goldBright to-hex-teal bg-clip-text text-transparent">
-                                BROCOLII TFT
-                            </span>
-                        </div>
-                        <p class="text-[11px] sm:text-xs text-purple-300 font-medium tracking-wider uppercase">Prismatic Tour Pass & Event</p>
-                    </div>
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+                <a href="#packages" class="hover:text-hex-goldBright transition">แพ็กเกจบริการ</a>
+                <a href="#calculator" class="hover:text-hex-goldBright transition">คำนวณราคา & สั่งซื้อ</a>
+                <a href="#safety" class="hover:text-hex-goldBright transition">ความปลอดภัย</a>
+                <a href="#credits" class="hover:text-hex-goldBright transition">เครดิตส่งงาน</a>
+                <a href="#contact" class="hover:text-hex-goldBright transition">ติดต่อจ้างงาน</a>
+            </div>
+
+            <!-- Right Queue Status & CTA -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="queue-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-medium select-none">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span id="queue-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span id="queue-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+                    </span>
+                    <span id="queue-text">คิวว่างเหลือ 3/5 คิว</span>
                 </div>
 
-                <!-- Desktop Navigation Links -->
-                <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-                    <a href="#packages" class="hover:text-hex-goldBright transition">แพ็กเกจ Prismatic Tour</a>
-                    <a href="#calculator" class="hover:text-hex-goldBright transition">คำนวณราคา</a>
-                    <a href="#workflow" class="hover:text-hex-goldBright transition">ขั้นตอน & ความปลอดภัย</a>
-                    <a href="#credits" class="hover:text-hex-goldBright transition flex items-center gap-1.5">
-                        <span>เครดิตส่งงาน</span>
-                        <span id="nav-credit-count" class="px-1.5 py-0.5 text-[10px] font-bold bg-hex-teal/20 text-hex-teal border border-hex-teal/40 rounded-full">3</span>
-                    </a>
-                    <a href="#contact" class="hover:text-hex-goldBright transition">ติดต่อจ้างงาน</a>
+                <div id="express-queue-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-950/80 border border-amber-500/40 text-amber-300 text-xs font-medium select-none">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-hex-goldBright"></i>
+                    <span id="express-queue-text">คิวด่วนว่าง 1/1</span>
                 </div>
 
-                <!-- Right Queue Status & CTA -->
-                <div class="flex items-center gap-2.5 sm:gap-3">
-                    <div id="queue-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-medium select-none">
-                        <span class="relative flex h-2.5 w-2.5">
-                            <span id="queue-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span id="queue-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
-                        </span>
-                        <span id="queue-text">คิวว่างพร้อมรับงาน (3/5)</span>
-                    </div>
-
-                    <a href="#calculator" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm hex-btn-gold">
-                        <i data-lucide="calculator" class="w-4 h-4"></i>
-                        <span>ประเมินราคา</span>
-                    </a>
-                </div>
+                <a href="#calculator" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm hex-btn-gold">
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span>ประเมินราคา</span>
+                </a>
             </div>
         </div>
     </nav>
+    <!-- #endregion -->
 
-    <!-- HERO SECTION -->
-    <section class="relative pt-10 pb-16 sm:pt-14 sm:pb-24 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-                
-                <!-- Hero Left Content -->
-                <div class="lg:col-span-7 text-center lg:text-left">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-hex-card/90 border border-hex-prism/50 text-purple-200 text-xs sm:text-sm font-medium mb-5 shadow-hex-prism">
-                        <span class="w-2 h-2 rounded-full bg-hex-teal animate-ping"></span>
-                        <span>อัปเดตแพตช์ล่าสุด: <strong>PRISMATIC TOUR (ช่วงที่ 1)</strong></span>
-                    </div>
-
-                    <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-7xl leading-tight mb-4 tracking-tight">
-                        <span class="bg-gradient-to-r from-hex-goldLight via-hex-goldBright to-hex-teal bg-clip-text text-transparent drop-shadow-[0_2px_18px_rgba(245,196,94,0.3)]">
-                            TFT Pass
-                        </span>
-                    </h1>
-
-                    <!-- Promo Banner: First 5 Customers 99 THB -->
-                    <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600/30 via-purple-600/30 to-amber-500/30 border border-amber-400/60 shadow-hex-gold mb-6">
-                        <span class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-bold uppercase tracking-wide animate-pulse">
-                            🔥 โปรโมชั่นพิเศษ
-                        </span>
-                        <span class="font-display font-bold text-sm sm:text-base text-white">
-                            5 คนแรก เพียง <span class="text-hex-goldBright text-lg sm:text-xl underline decoration-amber-400/70"><span class="price-promo99">99</span> บาท</span>
-                        </span>
-                        <span id="promo-slots-badge" class="px-2.5 py-0.5 rounded-lg bg-hex-dark/80 border border-amber-400/40 text-amber-200 text-xs font-semibold select-none">
-                            เหลือสิทธิ์ <span id="promo-slots-count">5</span>/5 คน
-                        </span>
-                    </div>
-
-                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-7">
-                        รับจ้างเก็บพาสและอีเวนต์ Teamfight Tactics ครบทุกโหมด ทั้งปั่น <strong class="text-white">ภารกิจขอบคุณ 20 เกมรับ Chibi Mythic</strong>, 
-                        เก็บพาส <strong class="text-hex-teal">Prismatic Tour ครบ 40 เวล</strong> และเก็บแต้ม <strong class="text-purple-300">คอลเลกชันทัวร์ 360 แต้ม</strong> 
-                        เล่นมือแท้ 100% ปลอดภัย ไม่กระทบแรงก์ ส่งงานไว มีเครดิตจริง
-                    </p>
-
-                    <!-- Highlighted Currency & Event Pills -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto lg:mx-0 mb-8">
-                        <div class="flex items-center gap-2.5 p-3 rounded-xl bg-hex-card/90 border border-emerald-400/35 shadow-sm">
-                            <svg class="w-7 h-7 flex-shrink-0" viewBox="0 0 32 32" fill="none">
-                                <polygon points="16,2 26,10 23,26 16,30 9,26 6,10" fill="url(#shardGrad)" stroke="#6EE7B7" stroke-width="1.2"/>
-                                <polygon points="16,2 26,10 16,15 6,10" fill="#A7F3D0" fill-opacity="0.55"/>
-                                <circle cx="16" cy="17" r="4" fill="#064E3B" fill-opacity="0.5"/>
-                                <defs>
-                                    <linearGradient id="shardGrad" x1="6" y1="2" x2="26" y2="30" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#34D399"/>
-                                        <stop offset="0.5" stop-color="#0AC8B9"/>
-                                        <stop offset="1" stop-color="#059669"/>
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                            <div class="text-left">
-                                <p class="text-xs font-bold text-emerald-300 leading-tight">เก็บครบทุก Star Shards</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">ครบทุกขั้น LV.1 - LV.40</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-2.5 p-3 rounded-xl bg-hex-card/90 border border-cyan-400/35 shadow-sm">
-                            <svg class="w-7 h-7 flex-shrink-0" viewBox="0 0 32 32" fill="none">
-                                <polygon points="16,2 29,16 16,30 3,16" fill="url(#tokenGrad)" stroke="#7DD3FC" stroke-width="1.3"/>
-                                <circle cx="16" cy="16" r="6.5" fill="#090D24" stroke="#38BDF8" stroke-width="1.5"/>
-                                <circle cx="16" cy="16" r="3" fill="#3B82F6"/>
-                                <defs>
-                                    <linearGradient id="tokenGrad" x1="3" y1="2" x2="29" y2="30" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#38BDF8"/>
-                                        <stop offset="0.5" stop-color="#0284C7"/>
-                                        <stop offset="1" stop-color="#6366F1"/>
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                            <div class="text-left">
-                                <p class="text-xs font-bold text-sky-300 leading-tight">Treasure Tokens ครบชุด</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">สุ่ม Bounty & Chibi ได้เต็มอิ่ม</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-2.5 p-3 rounded-xl bg-hex-card/90 border border-purple-400/40 shadow-sm">
-                            <div class="w-7 h-7 rounded-lg bg-purple-500/25 text-purple-300 flex items-center justify-center flex-shrink-0">
-                                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                            </div>
-                            <div class="text-left">
-                                <p class="text-xs font-bold text-purple-200 leading-tight">Chibi ระดับ Mythic ฟรี</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">จากภารกิจขอบคุณ 20 เกม PvP</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- CTA Buttons & Dynamic TikTok Live Banner -->
-                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5">
-                        <a href="#calculator" class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-display font-semibold text-base hex-btn-gold flex items-center justify-center gap-2">
-                            <i data-lucide="zap" class="w-5 h-5"></i>
-                            <span>คำนวณราคา & สั่งจ้างทันที</span>
-                        </a>
-                        <a href="#packages" class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-display font-semibold text-base hex-btn-teal flex items-center justify-center gap-2">
-                            <i data-lucide="layers" class="w-5 h-5"></i>
-                            <span>ดูแพ็กเกจ & ราคา</span>
-                        </a>
-                        <a id="hero-tiktok-btn" href="https://www.tiktok.com/@bbroocoolii?lang=th-TH" target="_blank" rel="noopener noreferrer" class="hidden w-full sm:w-auto px-5 py-3.5 rounded-xl font-display font-semibold text-sm bg-gradient-to-r from-rose-600/35 to-pink-600/35 hover:from-rose-600/50 hover:to-pink-600/50 border border-rose-400 text-white shadow-lg shadow-rose-950/50 transition items-center justify-center gap-2.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping flex-shrink-0"></span>
-                            <span>🔴 กำลัง Live อยู่ • TikTok (@bbroocoolii)</span>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Hero Right: Live Pass & Event Preview Card -->
-                <div class="lg:col-span-5">
-                    <div class="hex-card rounded-3xl p-6 sm:p-7 border-hex-prism/50 relative overflow-hidden">
-                        <div class="absolute -top-12 -right-12 w-36 h-36 bg-hex-prism/20 rounded-full blur-2xl pointer-events-none"></div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-xs font-bold uppercase tracking-wider text-hex-teal">PRISMATIC TOUR TRACKER</span>
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-hex-gold/20 text-hex-goldBright border border-hex-gold/40">เล่นมือแท้ 100%</span>
-                        </div>
-
-                        <div class="space-y-4">
-                            <!-- Track 1 -->
-                            <div class="p-4 rounded-2xl bg-hex-dark/90 border border-white/10">
-                                <div class="flex justify-between items-center text-xs mb-1.5">
-                                    <span class="font-bold text-white">Prismatic Tour Pass (LV.1 - LV.40)</span>
-                                    <span class="text-hex-goldBright font-bold">LV. 40 COMPLETE</span>
-                                </div>
-                                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                                    <div class="h-full w-full bg-gradient-to-r from-purple-500 via-hex-teal to-hex-goldBright rounded-full"></div>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-2">ครบทุก Star Shards, Treasure Tokens, Boom & Arena</p>
-                            </div>
-
-                            <!-- Track 2 -->
-                            <div class="p-4 rounded-2xl bg-hex-dark/90 border border-purple-500/30">
-                                <div class="flex justify-between items-center text-xs mb-1.5">
-                                    <span class="font-bold text-purple-200">ภารกิจขอบคุณ 20 เกม (Chibi Mythic)</span>
-                                    <span class="text-emerald-400 font-bold">20 / 20 เกม</span>
-                                </div>
-                                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                                    <div class="h-full w-full bg-gradient-to-r from-rose-500 to-amber-400 rounded-full"></div>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-2">ปั่นครบ 20 เกม PvP ปลดล็อก Chibi ระดับ Mythic ฟรีทันที</p>
-                            </div>
-
-                            <!-- Track 3 -->
-                            <div class="p-4 rounded-2xl bg-hex-dark/90 border border-hex-teal/30">
-                                <div class="flex justify-between items-center text-xs mb-1.5">
-                                    <span class="font-bold text-hex-teal">คอลเลกชันทัวร์ TFT (3 ช่วง)</span>
-                                    <span class="text-sky-300 font-bold">360 / 360 แต้ม</span>
-                                </div>
-                                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                                    <div class="h-full w-full bg-gradient-to-r from-cyan-400 to-indigo-400 rounded-full"></div>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-2">เก็บครบทั้งการแสดงเปิด / องค์หลัก / อังกอร์ ครบทุกช่อง</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- PACKAGES SECTION -->
-    <section id="packages" class="py-16 sm:py-20 border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <div class="inline-flex items-center gap-2 text-hex-teal text-xs sm:text-sm font-semibold tracking-widest uppercase mb-2">
-                    <i data-lucide="package" class="w-4 h-4"></i>
-                    <span>PRISMATIC TOUR PACKAGES</span>
-                </div>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-3">เลือกแพ็กเกจบริการเก็บพาส & อีเวนต์</h2>
-                <p class="text-slate-400 text-sm sm:text-base">ราคาชัดเจน ไม่มีบวกเพิ่ม เล่นมือแท้ทุกตา สามารถขอสตรีมดูสดส่วนตัวใน Discord ได้</p>
+    <!-- #region 2. HERO SECTION (แบนเนอร์โปรโมชั่นหน้าแรก) -->
+    <header class="relative pt-10 pb-14 sm:pt-16 sm:pb-20 px-4 sm:px-6 overflow-hidden">
+        <div class="max-w-5xl mx-auto text-center space-y-6">
+            <!-- Promo Badge -->
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-rose-950/80 border border-rose-500/40 text-rose-200 text-xs sm:text-sm font-medium shadow-lg">
+                <span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold">HOT PROMO</span>
+                <span>สิทธิ์โปรฯ 5 คนแรก ภารกิจ 20 เกมรับ Chibi Mythic เพียง <strong class="text-amber-300"><span class="price-promo99">99</span> บาท</strong> (เหลือ <strong id="promo-slots-count" class="text-white underline">5</strong> สิทธิ์)</span>
             </div>
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Package 1: Thank You 20 Games (Chibi Mythic) -->
-                <div class="hex-card rounded-2xl p-6 flex flex-col justify-between border-rose-500/50 relative">
-                    <div class="absolute -top-3 right-4 px-3 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-[11px] font-bold shadow">
-                        🔥 โปร 5 คนแรก <span class="price-promo99">99</span>.-
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white leading-tight tracking-tight">
+                รับจ้างเก็บพาส <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-teal-300">Prismatic Tour</span><br class="hidden sm:inline">
+                & ปั่นภารกิจอีเวนต์ TFT ครบจบ
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-300 leading-relaxed">
+                ไม่มีเวลาปั่นพาส? กลัวเก็บไม่ทันก่อนหมดซีซั่น? เราช่วยเล่นมือ 100% ทุกเกม ไม่ใช้โปรแกรมช่วยเล่น อัปเดตความคืบหน้าให้ดูตลอด ปลอดภัยหายห่วง
+            </p>
+
+            <!-- Hero Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a href="#calculator" class="px-6 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base hex-btn-gold inline-flex items-center gap-2 shadow-hex-gold">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span>คำนวณราคา & จองคิวทันที</span>
+                </a>
+                <a href="#packages" class="px-6 py-3.5 rounded-2xl font-display font-semibold text-sm sm:text-base hex-btn-teal inline-flex items-center gap-2">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                    <span>ดูแพ็กเกจทั้งหมด</span>
+                </a>
+                <a id="hero-tiktok-btn" href="https://www.tiktok.com/@bbroocoolii?lang=th-TH" target="_blank" rel="noopener noreferrer" class="hidden px-5 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-sm items-center gap-2 shadow-lg animate-pulse">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                    <span>กำลัง Live อยู่ TikTok (เข้ามาดูสดได้!)</span>
+                </a>
+            </div>
+
+            <!-- Key Highlights -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 max-w-4xl mx-auto text-left">
+                <div class="p-3.5 rounded-2xl bg-hex-panel/80 border border-white/10 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-teal-500/15 text-hex-teal flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <div class="w-12 h-12 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-300 flex items-center justify-center mb-4">
+                        <div class="text-xs font-bold text-white">เล่นมือ 100%</div>
+                        <div class="text-[11px] text-slate-400">ไม่ใช้บอท/สคริปต์</div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-hex-panel/80 border border-white/10 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="award" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white">พาส LV.1 - LV.40</div>
+                        <div class="text-[11px] text-slate-400">เลือกช่วงเลเวลได้</div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-hex-panel/80 border border-white/10 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="gift" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white">ภารกิจ 20 เกม</div>
+                        <div class="text-[11px] text-slate-400">รับ Chibi Mythic</div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-hex-panel/80 border border-white/10 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="video" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white">ขอเปิดสตรีมได้</div>
+                        <div class="text-[11px] text-slate-400">ดูสดผ่าน Discord ฟรี</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- #endregion -->
+
+    <!-- #region 3. PACKAGES SECTION (การ์ดแพ็กเกจบริการ 4 แบบ) -->
+    <section id="packages" class="py-14 px-4 sm:px-6 border-t border-white/5">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-hex-gold">SERVICE PACKAGES</span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mt-1">เลือกแพ็กเกจที่ต้องการ</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-2">ราคาโปร่งใส คิดตามจริง เลือกเหมาหรือเลือกเก็บเฉพาะส่วนที่ขาดได้เลย</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Package 1: Prismatic Tour Pass -->
+                <div class="hex-card rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center mb-4">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">เก็บพาส Prismatic Tour</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            รับเก็บเลเวล TFT Pass ตั้งแต่ LV.1 จนถึง LV.40 เลือกช่วงเลเวลที่ขาดได้ (ขั้นต่ำ 5 เลเวล)
+                        </p>
+                        <div class="mb-5 pb-4 border-b border-white/10">
+                            <span class="text-xs text-slate-400">เริ่มต้นทุกๆ 5 เลเวล</span>
+                            <div class="flex items-baseline gap-1">
+                                <span class="font-display font-bold text-3xl text-white price-per5">25</span>
+                                <span class="text-sm text-slate-300">บาท / เหมาเต็ม <span class="text-amber-300 font-bold price-fullpass">220</span>.-</span>
+                            </div>
+                        </div>
+                        <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
+                                <span>เก็บได้สูงสุดถึง LV.40 ครบทุกของรางวัล</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
+                                <span>เคลียร์เควสต์รายสัปดาห์ให้ครบอัตโนมัติ</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
+                                <span>ใช้เวลาเพียง 1 - 3 วัน (ขึ้นกับจำนวนเวล)</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <button onclick="openPackageCheckout('full_pass', false)" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold hex-btn-teal">
+                        คำนวณเลเวลพาส →
+                    </button>
+                </div>
+
+                <!-- Package 2: Thank You 20 Games -->
+                <div class="hex-card rounded-2xl p-6 flex flex-col justify-between border-rose-500/40 relative overflow-hidden">
+                    <div class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                        โปร 5 คนแรก
+                    </div>
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-400 flex items-center justify-center mb-4">
                             <i data-lucide="gift" class="w-6 h-6"></i>
                         </div>
                         <h3 class="font-display font-bold text-xl text-white mb-2">ภารกิจขอบคุณ 20 เกม</h3>
                         <p class="text-xs text-slate-400 leading-relaxed mb-4">
-                            ปั่นครบ 20 เกมในโหมด PvP (Normal / Double Up) เพื่อรับกล่อง Chibi ระดับ Mythic ฟรี
+                            ปั่นครบ 20 เกม PvP เพื่อรับ Chibi Mythic ฟรี! หากเล่นไปแล้วมากกว่า 10 เกม คิดแค่ <strong class="text-emerald-300"><span class="price-thankyou-over10">79</span>.-</strong>
                         </p>
                         <div class="mb-5 pb-4 border-b border-white/10">
-                            <span class="text-xs text-slate-400 line-through">ปกติ <span class="price-thankyou">120</span> บาท</span>
-                            <div class="flex items-baseline gap-1.5">
-                                <span class="font-display font-bold text-3xl text-rose-400 price-promo99">99</span>
-                                <span class="text-sm text-slate-300">บาท (5 คนแรก)</span>
-                            </div>
-                        </div>
-                        <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
-                            <li class="flex items-center gap-2">
-                                <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>ปั่นครบ 20 เกม PvP ปลดล็อก Chibi Mythic</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>ได้ EXP พาส Prismatic Tour ติดมาด้วย</span>
-                            </li>
-                            <li class="flex items-center gap-2">
-                                <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>ไม่แตะโหมด Ranked เด็ดขาด</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <button onclick="openPackageCheckout('thankyou_20', true)" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold hex-btn-gold">
-                        รับสิทธิ์โปร <span class="price-promo99">99</span>.- → ชำระเงิน
-                    </button>
-                </div>
-
-                <!-- Package 2: Full Pass Prismatic Tour -->
-                <div class="hex-card rounded-2xl p-6 flex flex-col justify-between border-hex-gold/50">
-                    <div>
-                        <div class="w-12 h-12 rounded-xl bg-hex-gold/20 border border-hex-gold/40 text-hex-goldBright flex items-center justify-center mb-4">
-                            <i data-lucide="award" class="w-6 h-6"></i>
-                        </div>
-                        <h3 class="font-display font-bold text-xl text-white mb-2">เหมาพาส Prismatic Tour</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
-                            ปั่นเลเวลพาสหลักตั้งแต่ LV.1 จนจบครบทั้ง 40 เลเวล
-                        </p>
-                        <div class="mb-5 pb-4 border-b border-white/10">
-                            <span class="text-xs text-slate-400">เริ่มต้นเพียง <span class="price-per5">25</span> บาท / 5 เวล</span>
+                            <span class="text-xs text-slate-400">ราคาโปรฯ (ปกติ <span class="line-through price-thankyou">120</span>.-)</span>
                             <div class="flex items-baseline gap-1">
-                                <span class="font-display font-bold text-3xl text-hex-goldBright price-fullpass">220</span>
-                                <span class="text-sm text-slate-300">บาท (เหมา LV.1→40)</span>
+                                <span class="font-display font-bold text-3xl text-rose-400 price-promo99">99</span>
+                                <span class="text-sm text-slate-300">บาท / &gt;10 เกมเหลือ <span class="text-emerald-300 font-bold price-thankyou-over10">79</span>.-</span>
                             </div>
                         </div>
                         <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>เก็บครบตั้งแต่ LV.1 ถึง LV.40 (<span class="price-fullpass">220</span>.-)</span>
+                                <span>เล่นโหมดปกติ/แรงก์ตามเงื่อนไขกิจกรรม 100%</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>เก็บครบทุก Star Shards & Treasure Tokens</span>
+                                <span>เล่นไปแล้วเกิน 10 เกม ลดเหลือ 79 บาททันที</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>ขอดูสดได้ (สตรีมส่วนตัวใน Discord เท่านั้น)</span>
+                                <span>จบงานไวภายใน 1 - 2 วัน</span>
                             </li>
                         </ul>
                     </div>
-                    <button onclick="openPackageCheckout('full_pass', false)" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold hex-btn-gold">
-                        เลือกแพ็กเกจนี้ → ชำระเงิน
+                    <button onclick="openPackageCheckout('thankyou_20', true)" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
+                        จองโปรฯ ภารกิจ 20 เกม →
                     </button>
                 </div>
 
-                <!-- Package 3: Collection Tour TFT (360 Points) -->
+                <!-- Package 3: Collection Tour 360 Points -->
                 <div class="hex-card rounded-2xl p-6 flex flex-col justify-between">
                     <div>
-                        <div class="w-12 h-12 rounded-xl bg-hex-teal/15 border border-hex-teal/30 text-hex-teal flex items-center justify-center mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-teal-500/15 border border-teal-400/30 text-hex-teal flex items-center justify-center mb-4">
                             <i data-lucide="music" class="w-6 h-6"></i>
                         </div>
-                        <h3 class="font-display font-bold text-xl text-white mb-2">คอลเลกชันทัวร์ (360 แต้ม)</h3>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">คอลเลกชันทัวร์ 360 แต้ม</h3>
                         <p class="text-xs text-slate-400 leading-relaxed mb-4">
-                            ปั่นเก็บแต้มบันทึกความทรงจำครบทั้ง 3 หมวด (การแสดงเปิด / องค์หลัก / อังกอร์) ปลดล็อกรางวัลครบทุกขั้น
+                            เก็บแต้มกิจกรรม Prismatic Collection Tour ระบุแต้มที่มีและแต้มที่ต้องการได้ (1 แต้ม = <span class="price-collection-rate">1.5</span> บาท)
                         </p>
                         <div class="mb-5 pb-4 border-b border-white/10">
-                            <span class="text-xs text-slate-400">เหมาครบ 360 แต้ม</span>
+                            <span class="text-xs text-slate-400">คิดตามแต้มที่ขาด / เหมา 0→360</span>
                             <div class="flex items-baseline gap-1">
-                                <span class="font-display font-bold text-3xl text-hex-teal price-collection">149</span>
-                                <span class="text-sm text-slate-300">บาท (คิดตามแต้มที่ขาด)</span>
+                                <span class="font-display font-bold text-3xl text-hex-teal price-collection">349</span>
+                                <span class="text-sm text-slate-300">บาท (เหมาครบ 360 แต้ม)</span>
                             </div>
                         </div>
                         <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>ปลดล็อกรางวัลขั้น 40 / 80 / 120 / 160 / 200</span>
+                                <span>กรอกแต้มปัจจุบันและแต้มเป้าหมายได้ละเอียด</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>เก็บครบถึงขั้น 250 / 300 / 360 รับอารีน่า/ของครบ</span>
+                                <span>ปลดล็อกของรางวัลตามขั้นแต้มครบถ้วน</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>ขอดูสดได้ (สตรีมส่วนตัวใน Discord เท่านั้น)</span>
+                                <span>สามารถสั่งคู่กับเก็บเลเวลพาสได้</span>
                             </li>
                         </ul>
                     </div>
                     <button onclick="openPackageCheckout('collection_tour', false)" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold hex-btn-teal">
-                        เลือกแพ็กเกจนี้ → ชำระเงิน
+                        คำนวณแต้มคอลเลกชัน →
                     </button>
                 </div>
 
@@ -449,16 +383,16 @@
                             จบครบในแพ็กเดียว! ได้ทั้งพาส LV.40 + ปั่น 20 เกมรับ Chibi Mythic + คอลเลกชันทัวร์ 360 แต้ม
                         </p>
                         <div class="mb-5 pb-4 border-b border-white/10">
-                            <span class="text-xs text-slate-400">ราคาพิเศษ (ปกติ <span class="price-combo-normal">489</span>.-)</span>
+                            <span class="text-xs text-slate-400">ราคาพิเศษ (ปกติ <span class="price-combo-normal">689</span>.-)</span>
                             <div class="flex items-baseline gap-1">
-                                <span class="font-display font-bold text-3xl text-amber-300 price-combo">299</span>
+                                <span class="font-display font-bold text-3xl text-amber-300 price-combo">649</span>
                                 <span class="text-sm text-slate-300">บาท / เหมาครบเซ็ต</span>
                             </div>
                         </div>
                         <ul class="space-y-2.5 text-xs text-slate-300 mb-6">
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
-                                <span>ประหยัดทันที <span class="price-combo-save">190</span> บาท คุ้มที่สุดในซีซั่น</span>
+                                <span>ประหยัดทันที <span class="price-combo-save">40</span> บาท คุ้มที่สุดในซีซั่น</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <i data-lucide="check-circle-2" class="w-4 h-4 text-hex-teal flex-shrink-0"></i>
@@ -471,92 +405,90 @@
                         </ul>
                     </div>
                     <button onclick="openPackageCheckout('all_combo', false)" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold hex-btn-gold">
-                        เหมาคอมโบ <span class="price-combo">299</span>.- → ชำระเงิน
+                        เหมาคอมโบ <span class="price-combo">649</span>.- → ชำระเงิน
                     </button>
                 </div>
             </div>
         </div>
     </section>
+    <!-- #endregion -->
 
-    <!-- INTERACTIVE PRICE CALCULATOR SECTION -->
-    <section id="calculator" class="py-16 sm:py-20 border-t border-white/5">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- #region 4. CALCULATOR & ORDER SECTION (ระบบคำนวณราคา & กดสั่งซื้อ/สอบถาม) -->
+    <section id="calculator" class="py-14 px-4 sm:px-6 border-t border-white/5">
+        <div class="max-w-5xl mx-auto">
             <div class="text-center max-w-2xl mx-auto mb-10">
-                <div class="inline-flex items-center gap-2 text-hex-goldBright text-xs sm:text-sm font-semibold tracking-widest uppercase mb-2">
-                    <i data-lucide="sliders" class="w-4 h-4"></i>
-                    <span>SMART PRICE CALCULATOR</span>
-                </div>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-2">คำนวณราคา & สั่งจ้างงาน</h2>
-                <p class="text-slate-400 text-sm sm:text-base">เลือกเลเวลหรือกิจกรรมที่ต้องการ ระบบคำนวณยอดโอนจริงให้อัตโนมัติ</p>
+                <span class="text-xs font-bold uppercase tracking-widest text-hex-teal">INSTANT QUOTE & CHECKOUT</span>
+                <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mt-1">คำนวณราคา & สั่งจ้างงาน</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-2">เลือกบริการ ปรับช่วงเลเวล/จำนวนเกม/แต้มที่ต้องการ แล้วกดชำระเงินผ่าน QR หรือทักมาสอบถามรายละเอียดได้ทันที</p>
             </div>
 
-            <div class="hex-card rounded-3xl p-6 sm:p-8 border-hex-gold/40">
-                <div class="grid lg:grid-cols-12 gap-8">
-                    <!-- Left Controls -->
+            <div class="hex-card rounded-3xl p-5 sm:p-8 shadow-2xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Left Controls (7 cols) -->
                     <div class="lg:col-span-7 space-y-6">
+                        <!-- Step 1: Select Service -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">1. เลือกประเภทบริการ</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <button type="button" id="btn-service-full_pass" onclick="setCalcService('full_pass')" class="service-tab p-3 rounded-xl border text-left transition flex items-center gap-2.5 bg-hex-gold/20 border-hex-gold text-white">
-                                    <i data-lucide="award" class="w-5 h-5 text-hex-goldBright flex-shrink-0"></i>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-3">1. เลือกประเภทบริการ</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button type="button" onclick="setCalcService('full_pass')" id="srv-btn-full_pass" class="srv-selector-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-amber-500/15 border-amber-400 text-white">
+                                    <i data-lucide="award" class="w-5 h-5 text-amber-300 flex-shrink-0"></i>
                                     <div>
-                                        <p class="font-display font-semibold text-sm">เก็บพาส Prismatic Tour</p>
-                                        <p class="text-[11px] text-slate-300">เลือกช่วงเลเวลได้ (LV.1 - LV.40)</p>
+                                        <div class="text-xs sm:text-sm font-bold">เก็บพาส Prismatic Tour</div>
+                                        <div class="text-[11px] text-slate-300">เลือกช่วงเลเวลได้ (LV.1 - LV.40)</div>
                                     </div>
                                 </button>
 
-                                <button type="button" id="btn-service-thankyou_20" onclick="setCalcService('thankyou_20')" class="service-tab p-3 rounded-xl border text-left transition flex items-center gap-2.5 bg-hex-dark/60 border-white/10 text-slate-300 hover:border-white/30">
+                                <button type="button" onclick="setCalcService('thankyou_20')" id="srv-btn-thankyou_20" class="srv-selector-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-hex-dark/70 border-white/10 text-slate-300 hover:border-white/30">
                                     <i data-lucide="gift" class="w-5 h-5 text-rose-400 flex-shrink-0"></i>
                                     <div>
-                                        <p class="font-display font-semibold text-sm">ภารกิจขอบคุณ 20 เกม</p>
-                                        <p class="text-[11px] text-slate-300">รับ Chibi Mythic (โปร <span class="price-promo99">99</span>.-)</p>
+                                        <div class="text-xs sm:text-sm font-bold">ภารกิจขอบคุณ 20 เกม</div>
+                                        <div class="text-[11px] text-slate-400">รับ Chibi Mythic (โปร <span class="price-promo99">99</span>.- / &gt;10 เกม <span class="price-thankyou-over10">79</span>.-)</div>
                                     </div>
                                 </button>
 
-                                <button type="button" id="btn-service-collection_tour" onclick="setCalcService('collection_tour')" class="service-tab p-3 rounded-xl border text-left transition flex items-center gap-2.5 bg-hex-dark/60 border-white/10 text-slate-300 hover:border-white/30">
+                                <button type="button" onclick="setCalcService('collection_tour')" id="srv-btn-collection_tour" class="srv-selector-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-hex-dark/70 border-white/10 text-slate-300 hover:border-white/30">
                                     <i data-lucide="music" class="w-5 h-5 text-hex-teal flex-shrink-0"></i>
                                     <div>
-                                        <p class="font-display font-semibold text-sm">คอลเลกชันทัวร์ (360 แต้ม)</p>
-                                        <p class="text-[11px] text-slate-300">คิดราคาตามแต้มที่ขาด</p>
+                                        <div class="text-xs sm:text-sm font-bold">คอลเลกชันทัวร์ (360 แต้ม)</div>
+                                        <div class="text-[11px] text-slate-400">1 แต้ม = <span class="price-collection-rate">1.5</span> บาท (เหมา <span class="price-collection">349</span>.-)</div>
                                     </div>
                                 </button>
 
-                                <button type="button" id="btn-service-all_combo" onclick="setCalcService('all_combo')" class="service-tab p-3 rounded-xl border text-left transition flex items-center gap-2.5 bg-hex-dark/60 border-white/10 text-slate-300 hover:border-white/30">
+                                <button type="button" onclick="setCalcService('all_combo')" id="srv-btn-all_combo" class="srv-selector-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-hex-dark/70 border-white/10 text-slate-300 hover:border-white/30">
                                     <i data-lucide="crown" class="w-5 h-5 text-amber-300 flex-shrink-0"></i>
                                     <div>
-                                        <p class="font-display font-semibold text-sm">คอมโบเหมาหมดทุกอย่าง</p>
-                                        <p class="text-[11px] text-slate-300">LV.40 + 20 เกม + 360 แต้ม</p>
+                                        <div class="text-xs sm:text-sm font-bold">คอมโบเหมาหมดทุกอย่าง</div>
+                                        <div class="text-[11px] text-slate-400">LV.40 + 20 เกม + 360 แต้ม (<span class="price-combo">649</span>.-)</div>
                                     </div>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Dynamic Sliders Group 1: Pass Level (Max LV.40) -->
+                        <!-- Dynamic Sliders Group 1: Pass Levels (Max LV.40) -->
                         <div id="level-inputs-group" class="p-4 rounded-2xl bg-hex-dark/80 border border-white/10 space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-semibold text-slate-300">กำหนดช่วงเลเวลพาส (ห่างกันขั้นต่ำ +5 เวล)</span>
-                                <span id="level-diff-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-hex-teal/20 text-hex-teal border border-hex-teal/40">+39 เลเวล</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-300">ระบุช่วงเลเวลพาส (ห่างกันขั้นต่ำ 5 เลเวล)</span>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="applyLevelPreset(1, 20)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300">LV.1→20</button>
+                                    <button type="button" onclick="applyLevelPreset(1, 30)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300">LV.1→30</button>
+                                    <button type="button" onclick="applyLevelPreset(1, 40)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-[11px] text-amber-300 font-semibold">เหมา LV.1→40</button>
+                                </div>
                             </div>
 
                             <div>
-                                <div class="flex justify-between text-xs mb-1">
+                                <div class="flex justify-between text-xs mb-1.5">
                                     <span class="text-slate-400">เลเวลปัจจุบันของคุณ:</span>
-                                    <span class="font-display font-bold text-white text-sm">LV. <span id="current-lv-val">1</span></span>
+                                    <span class="font-bold text-white">LV. <span id="current-lvl-val">1</span></span>
                                 </div>
-                                <input type="range" id="current-lv-slider" min="1" max="35" value="1" oninput="handleLevelSliderInput('current')" class="w-full cursor-pointer">
+                                <input type="range" id="current-lvl-slider" min="1" max="35" value="1" oninput="handleCurrentLevelInput()" class="w-full cursor-pointer">
                             </div>
 
                             <div>
-                                <div class="flex justify-between text-xs mb-1">
+                                <div class="flex justify-between text-xs mb-1.5">
                                     <span class="text-slate-400">เลเวลเป้าหมายที่ต้องการ:</span>
-                                    <span class="font-display font-bold text-hex-goldBright text-sm">LV. <span id="target-lv-val">40</span></span>
+                                    <span class="font-bold text-amber-300">LV. <span id="target-lvl-val">40</span></span>
                                 </div>
-                                <input type="range" id="target-lv-slider" min="6" max="40" value="40" oninput="handleLevelSliderInput('target')" class="w-full cursor-pointer">
-                            </div>
-
-                            <div class="flex flex-wrap gap-2 pt-1">
-                                <button type="button" onclick="setQuickTargetLv(20)" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs text-slate-200 transition">เป้าหมาย LV.20 (ครึ่งทาง)</button>
-                                <button type="button" onclick="setQuickTargetLv(40)" class="px-3 py-1 rounded-lg bg-hex-gold/20 hover:bg-hex-gold/30 border border-hex-gold/40 text-xs text-hex-goldBright font-semibold transition">เป้าหมาย LV.40 (จบพาสหลัก)</button>
+                                <input type="range" id="target-lvl-slider" min="6" max="40" value="40" oninput="handleTargetLevelInput()" class="w-full cursor-pointer">
                             </div>
                         </div>
 
@@ -567,40 +499,76 @@
                                 <span class="font-bold text-white"><span id="played-games-val">0</span> / 20 เกม (ขาดอีก <span id="remain-games-text" class="text-rose-400">20 เกม</span>)</span>
                             </div>
                             <input type="range" id="played-games-slider" min="0" max="19" value="0" oninput="updateCalculator()" class="w-full cursor-pointer">
+                            <p id="thankyou-over10-hint" class="hidden text-[11px] text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-3 py-1.5 rounded-lg">
+                                🎉 เล่นไปแล้วมากกว่า 10 เกม! รับราคาพิเศษเพียง <strong class="text-emerald-200"><span class="price-thankyou-over10">79</span> บาท</strong> ทันที
+                            </p>
                         </div>
 
-                        <!-- Dynamic Sliders Group 3: Collection Tour 360 -->
-                        <div id="collection-inputs-group" class="hidden p-4 rounded-2xl bg-hex-dark/80 border border-hex-teal/30 space-y-3">
-                            <div class="flex justify-between text-xs">
-                                <span class="text-slate-300">แต้มคอลเลกชันทัวร์ปัจจุบัน:</span>
-                                <span class="font-bold text-white"><span id="current-tour-pts-val">0</span> / 360 แต้ม (ขาดอีก <span id="remain-tour-pts-text" class="text-hex-teal">360 แต้ม</span>)</span>
+                        <!-- Dynamic Group 3: Collection Tour (Current & Target Points with Number Input + Slider) -->
+                        <div id="collection-inputs-group" class="hidden p-4 rounded-2xl bg-hex-dark/80 border border-teal-500/30 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-300">ระบุแต้มคอลเลกชันทัวร์ (1 แต้ม = <span class="price-collection-rate">1.5</span> บาท)</span>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="applyCollectionPreset(0, 160)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300">0→160</button>
+                                    <button type="button" onclick="applyCollectionPreset(0, 250)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300">0→250</button>
+                                    <button type="button" onclick="applyCollectionPreset(0, 360)" class="px-2.5 py-1 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 text-[11px] text-hex-teal font-semibold">เหมา 0→360 (<span class="price-collection">349</span>.-)</button>
+                                </div>
                             </div>
-                            <input type="range" id="current-tour-pts-slider" min="0" max="340" step="10" value="0" oninput="updateCalculator()" class="w-full cursor-pointer">
+
+                            <div>
+                                <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+                                    <label for="current-pts-input" class="text-slate-400">แต้มที่มีอยู่ปัจจุบัน:</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="current-pts-input" min="0" max="355" value="0" oninput="handleCurrentPtsNumberInput()" onchange="finalizePtsInputs()" class="w-20 px-2.5 py-1 rounded-lg bg-[#070B19] border border-white/20 text-right font-bold text-white focus:border-hex-teal focus:outline-none">
+                                        <span class="font-bold text-slate-300">แต้ม</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="current-pts-slider" min="0" max="355" step="1" value="0" oninput="handleCurrentPtsInput()" class="w-full cursor-pointer">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+                                    <label for="target-pts-input" class="text-slate-400">แต้มเป้าหมายที่ต้องการ:</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" id="target-pts-input" min="5" max="360" value="360" oninput="handleTargetPtsNumberInput()" onchange="finalizePtsInputs()" class="w-20 px-2.5 py-1 rounded-lg bg-[#070B19] border border-teal-400/50 text-right font-bold text-hex-teal focus:border-hex-teal focus:outline-none">
+                                        <span class="font-bold text-hex-teal">แต้ม</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="target-pts-slider" min="5" max="360" step="1" value="360" oninput="handleTargetPtsInput()" class="w-full cursor-pointer">
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400 border-t border-white/5">
+                                <span>แต้มที่ต้องเก็บเพิ่ม: <strong id="diff-pts-val" class="text-white">360 แต้ม</strong></span>
+                                <span>เหมา 0→360 แต้ม เพียง <strong class="text-amber-300"><span class="price-collection">349</span> บาท</strong></span>
+                            </div>
                         </div>
 
                         <!-- Dynamic Group 4: Combo -->
                         <div id="combo-inputs-group" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-xs text-amber-100 leading-relaxed">
-                            <strong>✨ แพ็กเกจเหมาครบทุกอย่าง (<span class="price-combo">299</span> บาท):</strong> ทางร้านจัดการปั่นพาสจนถึง LV.40 + ปั่นครบ 20 เกมรับ Chibi Mythic + เก็บคอลเลกชันทัวร์ครบ 360 แต้มให้ทั้งหมดในออเดอร์เดียว
+                            <strong>✨ แพ็กเกจเหมาครบทุกอย่าง (<span class="price-combo">649</span> บาท):</strong> ทางร้านจัดการปั่นพาสจนถึง LV.40 + ปั่นครบ 20 เกมรับ Chibi Mythic + เก็บคอลเลกชันทัวร์ครบ 360 แต้มให้ทั้งหมดในออเดอร์เดียว
                         </div>
 
-                        <!-- Extra Options -->
+                        <!-- Step 2: Extra Options -->
                         <div class="space-y-2.5">
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">2. ตัวเลือกเพิ่มเติม</label>
-                            
-                            <label class="flex items-center justify-between p-3 rounded-xl bg-rose-950/25 border border-rose-500/40 cursor-pointer">
+
+                            <label id="promo99-option-row" class="hidden items-center justify-between p-3 rounded-xl bg-rose-950/25 border border-rose-500/40 cursor-pointer">
                                 <div class="flex items-center gap-2.5">
                                     <input type="checkbox" id="opt-promo99" onchange="updateCalculator()" class="w-4 h-4 rounded accent-rose-500">
-                                    <span class="text-xs sm:text-sm text-rose-200 font-medium">ใช้สิทธิ์โปรฯ 5 คนแรก <span class="price-promo99">99</span> บาท (สำหรับภารกิจ 20 เกม)</span>
+                                    <span id="promo99-option-label" class="text-xs sm:text-sm text-rose-200 font-medium">ใช้สิทธิ์โปรฯ 5 คนแรก <span class="price-promo99">99</span> บาท (สำหรับภารกิจ 20 เกม)</span>
                                 </div>
-                                <span class="text-xs font-bold text-rose-400"><span class="price-promo99">99</span>.-</span>
+                                <span id="promo99-option-price" class="text-xs font-bold text-rose-400"><span class="price-promo99">99</span>.-</span>
                             </label>
 
-                            <label class="flex items-center justify-between p-3 rounded-xl bg-hex-dark/60 border border-white/10 cursor-pointer">
+                            <label id="express-option-row" class="flex items-center justify-between p-3 rounded-xl bg-hex-dark/60 border border-white/10 cursor-pointer">
                                 <div class="flex items-center gap-2.5">
                                     <input type="checkbox" id="opt-express" onchange="updateCalculator()" class="w-4 h-4 rounded accent-amber-400">
-                                    <span class="text-xs sm:text-sm text-slate-200">ลัดคิวเร่งด่วน (ปั่นต่อเนื่องไวขึ้น 2 เท่า)</span>
+                                    <div>
+                                        <span class="text-xs sm:text-sm text-slate-200 block">ลัดคิวเร่งด่วน (ปั่นต่อเนื่องไวขึ้น 2 เท่า)</span>
+                                        <span id="express-slot-subtext" class="text-[11px] text-amber-300">จำกัด 1 คิวเท่านั้น • ว่าง 1/1 คิว</span>
+                                    </div>
                                 </div>
-                                <span class="text-xs font-semibold text-hex-goldBright">+30%</span>
+                                <span id="express-option-badge" class="text-xs font-semibold text-hex-goldBright">+30%</span>
                             </label>
 
                             <label class="flex items-center justify-between p-3 rounded-xl bg-hex-dark/60 border border-white/10 cursor-pointer">
@@ -613,61 +581,58 @@
                         </div>
                     </div>
 
-                    <!-- Right Summary & Checkout -->
-                    <div class="lg:col-span-5">
-                        <div class="p-5 sm:p-6 rounded-2xl bg-hex-dark border border-hex-prism/40 h-full flex flex-col justify-between">
+                    <!-- Right Summary & Checkout Box (5 cols) -->
+                    <div class="lg:col-span-5 flex flex-col justify-between p-5 sm:p-6 rounded-2xl bg-[#070B19]/90 border border-amber-400/35 space-y-5">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">สรุปรายการประเมิน</span>
+                                <span id="est-duration-badge" class="px-2.5 py-0.5 rounded-full bg-teal-500/15 text-hex-teal text-[11px] font-semibold">1 - 3 วัน</span>
+                            </div>
+
                             <div>
-                                <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-hex-teal">สรุปรายการสั่งจ้าง</span>
-                                    <span class="text-[11px] text-slate-400">ไม่รับรหัสผ่านบนหน้าเว็บ</span>
-                                </div>
+                                <div id="summary-service-name" class="font-display font-bold text-lg text-white">เก็บพาส Prismatic Tour</div>
+                                <div id="summary-service-detail" class="text-xs text-slate-400 mt-0.5">LV.1 → LV.40 (เหมาเต็มพาส 40 เลเวล)</div>
+                            </div>
 
-                                <div class="space-y-2.5 text-xs sm:text-sm mb-5">
-                                    <div class="flex justify-between gap-2">
-                                        <span class="text-slate-400">บริการ:</span>
-                                        <span id="summary-service-name" class="font-bold text-white text-right">เก็บพาส Prismatic Tour</span>
-                                    </div>
-                                    <div class="flex justify-between gap-2">
-                                        <span class="text-slate-400">รายละเอียด:</span>
-                                        <span id="summary-detail" class="text-hex-goldLight font-medium text-right">LV. 1 → LV. 40 (39 เลเวล)</span>
-                                    </div>
-                                    <div class="flex justify-between gap-2">
-                                        <span class="text-slate-400">ระยะเวลาโดยประมาณ:</span>
-                                        <span id="summary-time" class="text-emerald-400 font-medium text-right">1 - 2 วัน</span>
-                                    </div>
-                                    <div id="summary-discount-row" class="flex justify-between gap-2 text-rose-400">
-                                        <span>ส่วนลดแพ็กเกจเหมา:</span>
-                                        <span id="summary-discount-val" class="font-bold">-30 บาท</span>
-                                    </div>
+                            <div class="p-3.5 rounded-xl bg-hex-panel/90 border border-white/5 space-y-1.5 text-xs">
+                                <div class="flex justify-between text-slate-300">
+                                    <span>ค่าบริการพื้นฐาน</span>
+                                    <span id="summary-base-price">220 บาท</span>
                                 </div>
+                                <div id="summary-discount-row" class="hidden justify-between text-rose-400 font-medium">
+                                    <span>ส่วนลดโปรโมชั่น / พิเศษ</span>
+                                    <span id="summary-discount-val">-0 บาท</span>
+                                </div>
+                                <div id="summary-express-row" class="hidden justify-between text-amber-300">
+                                    <span>ค่าลัดคิวเร่งด่วน</span>
+                                    <span id="summary-express-val">+0 บาท</span>
+                                </div>
+                                <div class="pt-2 border-t border-white/10 flex items-baseline justify-between">
+                                    <span class="font-bold text-white">ยอดชำระสุทธิ</span>
+                                    <span class="font-display font-extrabold text-2xl sm:text-3xl text-amber-300"><span id="summary-total-price">220</span> <span class="text-sm font-normal text-slate-300">บาท</span></span>
+                                </div>
+                            </div>
+                        </div>
 
-                                <!-- Price Display -->
-                                <div class="p-3.5 rounded-xl bg-hex-card/80 border border-hex-gold/30 mb-4 flex items-center justify-between">
-                                    <span class="text-xs text-slate-300 font-medium">ยอดโอนชำระสุทธิ</span>
-                                    <div class="flex items-baseline gap-1.5">
-                                        <span id="summary-price" class="font-display font-bold text-3xl text-hex-goldBright">220</span>
-                                        <span class="text-xs text-slate-300">บาท</span>
-                                    </div>
-                                </div>
-
-                                <!-- Customer Contact Inputs (Required for Invite & Callback) -->
-                                <div class="space-y-2.5 mb-5">
-                                    <label class="block text-xs font-bold text-slate-200">
-                                        ช่องทางติดต่อกลับ / ส่งคำเชิญ Discord <span class="text-rose-400">*</span>
-                                    </label>
-                                    <input type="text" id="customer-discord-input" placeholder="ชื่อ Discord ของคุณ (เช่น brocolii#1234)" class="w-full px-3.5 py-2.5 rounded-xl bg-hex-card border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-hex-teal">
-                                    <input type="text" id="customer-fb-input" placeholder="หรือชื่อ Facebook (กรณีติดต่อผ่านเพจ)" class="w-full px-3.5 py-2.5 rounded-xl bg-hex-card border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-hex-teal">
-                                    <p class="text-[11px] text-slate-400">
-                                        🔒 เพื่อความปลอดภัย ห้ามกรอกรหัสผ่านเกมในช่องนี้ ทางร้านจะส่งคำเชิญ Discord ส่วนตัวเพื่อรับงานครับ
-                                    </p>
-                                </div>
+                        <!-- Contact Input Before Action -->
+                        <div class="space-y-3 pt-2 border-t border-white/10">
+                            <div>
+                                <label for="customer-discord-input" class="block text-xs font-semibold text-slate-200 mb-1.5">
+                                    ช่องทางติดต่อกลับ (Discord หรือ ชื่อ Facebook) <span class="text-rose-400">*</span>
+                                </label>
+                                <input type="text" id="customer-discord-input" placeholder="เช่น konpue#1234 หรือ FB: ภูรี สุวรรณ" class="w-full px-3.5 py-2.5 rounded-xl bg-hex-panel border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+                                <p class="text-[11px] text-slate-400 mt-1">* ห้ามกรอกรหัสผ่านเกมลงในหน้าเว็บ — ทางร้านจะทักไปรับไอดีหลังตรวจยอดเงินแล้ว</p>
                             </div>
 
                             <!-- Action Buttons -->
                             <div class="space-y-2.5">
-                                <button type="button" onclick="openQrCheckoutModal()" class="w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base hex-btn-gold flex items-center justify-center gap-2 shadow-hex-gold">
+                                <div id="queue-full-alert-box" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-200 text-xs leading-relaxed">
+                                    <strong>⛔ ขณะนี้คิวปกติเต็มแล้ว (0/<span id="queue-full-max">5</span> คิว):</strong> สามารถกดปุ่ม "ทักมาขอรายละเอียดเพิ่มเติม" ด้านล่างเพื่อจองคิวล่วงหน้าได้ครับ
+                                </div>
+
+                                <button type="button" id="btn-open-qr-checkout" onclick="openQrCheckoutModal()" class="w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base hex-btn-gold flex items-center justify-center gap-2 shadow-hex-gold">
                                     <i data-lucide="qr-code" class="w-5 h-5"></i>
-                                    <span>ชำระเงินผ่าน QR & แนบสลิป</span>
+                                    <span id="btn-open-qr-text">ชำระเงินผ่าน QR & แนบสลิป</span>
                                 </button>
 
                                 <button type="button" id="btn-inquiry-alert" onclick="sendInquiryAlertToDiscord()" class="w-full py-2.5 px-4 rounded-xl font-display font-semibold text-xs sm:text-sm hex-btn-teal flex items-center justify-center gap-2">
@@ -681,432 +646,192 @@
             </div>
         </div>
     </section>
+    <!-- #endregion -->
 
-    <!-- WORKFLOW & SAFETY SECTION -->
-    <section id="workflow" class="py-16 sm:py-20 border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <div class="inline-flex items-center gap-2 text-hex-teal text-xs sm:text-sm font-semibold tracking-widest uppercase mb-2">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span>SAFE & TRANSPARENT WORKFLOW</span>
-                </div>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-3">ขั้นตอนการจ้างงาน & มาตรฐานความปลอดภัย</h2>
-                <p class="text-slate-400 text-sm sm:text-base">ป้องกันไอดีลูกค้าสูงสุด ไม่ขอข้อมูลส่วนตัวเกินจำเป็น</p>
+    <!-- #region 5. SAFETY & WORKFLOW SECTION (ขั้นตอนการทำงาน & ความปลอดภัย) -->
+    <section id="safety" class="py-14 px-4 sm:px-6 border-t border-white/5 bg-[#050814]/60">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-hex-gold">TRUST & TRANSPARENCY</span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">ขั้นตอนจ้างงาน & มาตรฐานความปลอดภัย</h2>
             </div>
 
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="hex-card rounded-2xl p-6 relative">
-                    <div class="w-10 h-10 rounded-full bg-hex-gold text-hex-dark font-display font-bold text-lg flex items-center justify-center mb-4 shadow-hex-gold">1</div>
-                    <h3 class="font-display font-bold text-lg text-white mb-2">เลือกแพ็กเกจ & แจ้งติดต่อ</h3>
-                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        กรอกชื่อ Discord หรือ Facebook ที่หน้าเว็บ แล้วโอนชำระผ่าน QR Code พร้อมแนบสลิป หรือกดปุ่มทักขอรายละเอียดเพิ่มเติม
-                    </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="p-6 rounded-2xl bg-hex-panel/80 border border-white/10 space-y-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-300 font-display font-extrabold flex items-center justify-center">1</div>
+                    <h3 class="font-display font-bold text-base text-white">ประเมินราคา & แจ้งโอน</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">เลือกแพ็กเกจที่ต้องการ กรอกชื่อ Discord/Facebook สแกน QR PromptPay (นาย ภูรี สุวรรณ) และแนบสลิปเพื่อจองคิว</p>
                 </div>
 
-                <div class="hex-card rounded-2xl p-6 relative">
-                    <div class="w-10 h-10 rounded-full bg-hex-gold text-hex-dark font-display font-bold text-lg flex items-center justify-center mb-4 shadow-hex-gold">2</div>
-                    <h3 class="font-display font-bold text-lg text-white mb-2">รับคำเชิญ & ส่งไอดีในดิสคอร์ด</h3>
-                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        หลังตรวจสอบยอดโอนแล้ว ทางร้านจะส่งคำเชิญเข้า Discord ส่วนตัวเพื่อรับเฉพาะ ID & Password <strong class="text-hex-teal">(เปิด 2FA ไว้ได้เลย)</strong>
-                    </p>
+                <div class="p-6 rounded-2xl bg-hex-panel/80 border border-white/10 space-y-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/15 text-hex-teal font-display font-extrabold flex items-center justify-center">2</div>
+                    <h3 class="font-display font-bold text-base text-white">ยืนยันยอด & เข้าห้อง Discord</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">เมื่อตรวจยอดเงินเข้าบัญชีเรียบร้อย แอดมินจะทักไปเชิญเข้าห้อง Discord ส่วนตัวเพื่อรับข้อมูลเข้าเล่นอย่างปลอดภัย</p>
                 </div>
 
-                <div class="hex-card rounded-2xl p-6 relative">
-                    <div class="w-10 h-10 rounded-full bg-hex-gold text-hex-dark font-display font-bold text-lg flex items-center justify-center mb-4 shadow-hex-gold">3</div>
-                    <h3 class="font-display font-bold text-lg text-white mb-2">เล่นมือแท้ & สตรีมส่วนตัว</h3>
-                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        เล่นมือแท้ทุกเกมในโหมดปกติ ไม่ใช้โปรแกรมช่วยเล่น ไม่ยุ่งกับแรงก์และ RP/เหรียญในไอดี ขอดูสตรีมส่วนตัวใน Discord ได้
-                    </p>
-                </div>
-
-                <div class="hex-card rounded-2xl p-6 relative">
-                    <div class="w-10 h-10 rounded-full bg-hex-gold text-hex-dark font-display font-bold text-lg flex items-center justify-center mb-4 shadow-hex-gold">4</div>
-                    <h3 class="font-display font-bold text-lg text-white mb-2">ส่งมอบงาน & ตรวจรับรางวัล</h3>
-                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        แจ้งปิดงานพร้อมรูปหลักฐานเลเวล/ภารกิจครบถ้วน ลูกค้าเข้าเกมกดรับรางวัลและเปลี่ยนรหัสผ่านกลับได้ทันที
-                    </p>
+                <div class="p-6 rounded-2xl bg-hex-panel/80 border border-white/10 space-y-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-300 font-display font-extrabold flex items-center justify-center">3</div>
+                    <h3 class="font-display font-bold text-base text-white">เล่นมือ 100% & ส่งงาน</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">ไม่ยุ่งกับของในไอดี ไม่เติม/ใช้เงินในเกมโดยพลการ ส่งภาพอัปเดตเลเวลและแจ้งเตือนทันทีที่เก็บครบตามเป้าหมาย</p>
                 </div>
             </div>
         </div>
     </section>
+    <!-- #endregion -->
 
-    <!-- CREDITS & PROOF OF WORK SECTION -->
-    <section id="credits" class="py-16 sm:py-20 border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <!-- #region 6. CREDITS & REVIEWS SECTION (เครดิตส่งงานจริง) -->
+    <section id="credits" class="py-14 px-4 sm:px-6 border-t border-white/5">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                    <div class="inline-flex items-center gap-2 text-hex-goldBright text-xs sm:text-sm font-semibold tracking-widest uppercase mb-1">
-                        <i data-lucide="award" class="w-4 h-4"></i>
-                        <span>VERIFIED CREDITS & REVIEWS</span>
-                    </div>
-                    <h2 class="font-display font-bold text-2xl sm:text-4xl text-white">เครดิต & ผลงานส่งงานจริง</h2>
-                    <p class="text-slate-400 text-sm sm:text-base mt-1">บันทึกประวัติการส่งงานจริงจากลูกค้า พร้อมหลักฐานปิดงานครบทุกออเดอร์</p>
+                    <span class="text-xs font-bold uppercase tracking-widest text-hex-teal">VERIFIED COMPLETIONS</span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">ประวัติการส่งงาน & เครดิตลูกค้า</h2>
                 </div>
-
-                <!-- Filter Tabs -->
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" id="filter-all" onclick="filterCredits('all')" class="credit-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-hex-gold text-hex-dark font-semibold transition">
-                        ทั้งหมด (<span id="count-all">5</span>)
-                    </button>
-                    <button type="button" id="filter-pass" onclick="filterCredits('pass')" class="credit-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-hex-card text-slate-300 border border-white/10 hover:border-hex-gold/50 transition">
-                        พาส Prismatic
-                    </button>
-                    <button type="button" id="filter-event" onclick="filterCredits('event')" class="credit-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-hex-card text-slate-300 border border-white/10 hover:border-hex-gold/50 transition">
-                        อีเวนต์ & Chibi
-                    </button>
-                </div>
+                <div class="text-xs text-slate-400">อัปเดตงานจริงจากลูกค้าที่ใช้บริการเก็บพาสและภารกิจ TFT</div>
             </div>
 
-            <!-- Dynamic Credits Grid -->
-            <div id="credits-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div id="credits-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Rendered via JS -->
             </div>
         </div>
     </section>
+    <!-- #endregion -->
 
-    <!-- FAQ & CONTACT SECTION -->
-    <section id="contact" class="py-16 sm:py-20 border-t border-white/5">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-12 gap-8">
-                
-                <!-- Left: FAQ -->
-                <div class="lg:col-span-6 space-y-4">
-                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mb-4">คำถามที่พบบ่อย (FAQ)</h2>
-                    
-                    <div class="hex-card rounded-2xl p-4 cursor-pointer" onclick="toggleFaq(1)">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="font-display font-semibold text-sm sm:text-base text-white">เล่นให้ปลอดภัยไหม มีโอกาสโดนแบนหรือกระทบแรงก์หรือเปล่า?</h3>
-                            <i id="faq-icon-1" data-lucide="chevron-down" class="w-5 h-5 text-hex-goldBright transition-transform"></i>
-                        </div>
-                        <p id="faq-ans-1" class="hidden text-xs sm:text-sm text-slate-300 mt-3 pt-3 border-t border-white/10 leading-relaxed">
-                            ปลอดภัย 100% ครับ ทางร้านเล่นมือแท้ทุกเกมในโหมด Normal / Double Up เท่านั้น ไม่ใช้บอทหรือโปรแกรมช่วยเล่น และไม่เข้าโหมด Ranked ของลูกค้าเด็ดขาด
-                        </p>
+    <!-- #region 7. CONTACT & FOOTER SECTION (ช่องทางติดต่อ & ส่วนท้ายเว็บ) -->
+    <footer id="contact" class="mt-auto border-t border-amber-500/20 bg-[#050814] py-12 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto space-y-8">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+                        <span id="footer-brand-name" class="font-display font-extrabold text-lg text-white">BROCOLII TFT</span>
                     </div>
-
-                    <div class="hex-card rounded-2xl p-4 cursor-pointer" onclick="toggleFaq(2)">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="font-display font-semibold text-sm sm:text-base text-white">ระหว่างปั่นพาส ลูกค้าสามารถเข้าไอดีมาเล่นเองได้ไหม?</h3>
-                            <i id="faq-icon-2" data-lucide="chevron-down" class="w-5 h-5 text-hex-goldBright transition-transform"></i>
-                        </div>
-                        <p id="faq-ans-2" class="hidden text-xs sm:text-sm text-slate-300 mt-3 pt-3 border-t border-white/10 leading-relaxed">
-                            เข้าเล่นได้ครับ เพียงทักแจ้งใน Discord ก่อนเข้าเกมเพื่อไม่ให้เด้งหลุดระหว่างแมตช์ (และเมื่อลูกค้าเล่นเองจนเลเวลหรือเกมเพิ่ม ทางร้านจะปั่นต่อจนครบตามเป้าที่ตกลงไว้ครับ)
-                        </p>
-                    </div>
-
-                    <div class="hex-card rounded-2xl p-4 cursor-pointer" onclick="toggleFaq(3)">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="font-display font-semibold text-sm sm:text-base text-white">ต้องปิด 2FA หรือให้รหัสอีเมลไหม?</h3>
-                            <i id="faq-icon-3" data-lucide="chevron-down" class="w-5 h-5 text-hex-goldBright transition-transform"></i>
-                        </div>
-                        <p id="faq-ans-3" class="hidden text-xs sm:text-sm text-slate-300 mt-3 pt-3 border-t border-white/10 leading-relaxed">
-                            ไม่ต้องให้รหัสอีเมลครับ ใช้แค่ Riot ID และ Password ตอนล็อกอินเข้าเกมครั้งแรกในห้อง Discord ส่วนตัว (หากเปิด 2FA ไว้ สามารถส่งรหัส OTP ยืนยันตอนล็อกอินได้เลย)
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Right: Contact Channels -->
-                <div class="lg:col-span-6">
-                    <div class="hex-card rounded-3xl p-6 sm:p-8 border-hex-teal/40 h-full flex flex-col justify-between">
-                        <div>
-                            <div class="inline-flex items-center gap-2 text-hex-teal text-xs font-bold uppercase tracking-wider mb-2">
-                                <i data-lucide="headphones" class="w-4 h-4"></i>
-                                <span>DIRECT CONTACT CHANNELS</span>
-                            </div>
-                            <h3 class="font-display font-bold text-2xl sm:text-3xl text-white mb-2">ช่องทางติดต่อร้านโดยตรง</h3>
-                            <p class="text-slate-400 text-xs sm:text-sm mb-6">ทักสอบถามคิวว่าง ขอสตรีมส่วนตัว หรือส่งหลักฐานเพิ่มเติมได้ทุกช่องทางด้านล่าง</p>
-
-                            <div class="space-y-3">
-                                <!-- 1. Discord Server -->
-                                <div class="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-500/40 hover:border-indigo-400 transition">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-10 h-10 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center flex-shrink-0">
-                                            <i data-lucide="message-square" class="w-5 h-5"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <p class="text-xs text-indigo-300 font-semibold">Discord Server (ช่องทางหลัก & สตรีมส่วนตัว)</p>
-                                            <p class="font-display font-semibold text-xs sm:text-sm text-white truncate">discord.gg/ms5cUMSVN</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 flex-shrink-0">
-                                        <button type="button" onclick="copyContactById('discord')" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300" title="คัดลอกลิงก์">
-                                            <i data-lucide="copy" class="w-4 h-4"></i>
-                                        </button>
-                                        <a href="https://discord.gg/ms5cUMSVN" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center gap-1">
-                                            <span>เข้า Discord</span>
-                                            <i data-lucide="external-link" class="w-3 h-3"></i>
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <!-- 2. Facebook Page -->
-                                <div class="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-sky-950/40 border border-sky-500/40 hover:border-sky-400 transition">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-10 h-10 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center flex-shrink-0">
-                                            <i data-lucide="facebook" class="w-5 h-5"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <p class="text-xs text-sky-300 font-semibold">Facebook Page (ทักแชทเพจ)</p>
-                                            <p class="font-display font-semibold text-xs sm:text-sm text-white truncate">Brocolii TFT Pass Service</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 flex-shrink-0">
-                                        <button type="button" onclick="copyContactById('fb')" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300" title="คัดลอกลิงก์">
-                                            <i data-lucide="copy" class="w-4 h-4"></i>
-                                        </button>
-                                        <a href="https://www.facebook.com/profile.php?id=61597510591072" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition flex items-center gap-1">
-                                            <span>ทักเพจ</span>
-                                            <i data-lucide="external-link" class="w-3 h-3"></i>
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <!-- 3. TikTok Gaming Stream (Hidden when IS_TIKTOK_LIVE = false) -->
-                                <div id="contact-tiktok-card" class="hidden items-center justify-between gap-2 p-3.5 rounded-xl bg-rose-950/35 border border-rose-500/60 hover:border-rose-400 transition">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-10 h-10 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold flex-shrink-0 relative">
-                                            <i data-lucide="tv" class="w-5 h-5"></i>
-                                            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping border-2 border-hex-dark"></span>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="flex items-center gap-1.5">
-                                                <p class="text-xs text-rose-200 font-semibold">TikTok (@bbroocoolii)</p>
-                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500 text-white animate-pulse">
-                                                    🔴 กำลัง Live อยู่
-                                                </span>
-                                            </div>
-                                            <p class="font-display font-semibold text-xs sm:text-sm text-white truncate">สตรีมเล่นเกมสดอยู่ตอนนี้! เข้ามาพูดคุยได้ครับ</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 flex-shrink-0">
-                                        <a id="contact-tiktok-btn" href="https://www.tiktok.com/@bbroocoolii?lang=th-TH" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-white text-xs font-semibold transition flex items-center gap-1">
-                                            <span>ดูไลฟ์สด</span>
-                                            <i data-lucide="external-link" class="w-3 h-3"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                            <span>© 2026 <span id="footer-brand-name">BROCOLII TFT</span> • Prismatic Tour Service</span>
-                            <span>Not affiliated with Riot Games</span>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- MODAL 1: PROOF OF WORK VIEWER -->
-    <div id="proof-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="hex-card rounded-2xl max-w-lg w-full p-6 relative border-hex-gold/60 max-h-[90vh] overflow-y-auto">
-            <button type="button" onclick="closeProofModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            
-            <div class="flex items-center gap-2 text-hex-teal text-xs font-semibold uppercase tracking-wider mb-1">
-                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                <span>VERIFIED COMPLETION PROOF</span>
-            </div>
-            <h3 id="modal-proof-title" class="font-display font-bold text-xl text-white mb-1">#TFT-001</h3>
-            <p id="modal-proof-date" class="text-xs text-slate-400 mb-4">วันที่ส่งงาน: -</p>
-
-            <div id="modal-proof-image-box" class="hidden mb-4 rounded-xl overflow-hidden border border-hex-gold/30 bg-hex-dark">
-                <img id="modal-proof-img" src="" alt="หลักฐานส่งงาน" class="w-full max-h-64 object-contain mx-auto">
-            </div>
-
-            <div class="p-4 rounded-xl bg-hex-dark border border-white/10 space-y-3 mb-4">
-                <div class="flex justify-between text-xs sm:text-sm">
-                    <span class="text-slate-400">สถานะก่อนเริ่ม:</span>
-                    <span id="modal-proof-before" class="text-slate-200 font-medium">-</span>
-                </div>
-                <div class="flex justify-between text-xs sm:text-sm">
-                    <span class="text-slate-400">สถานะหลังส่งงาน:</span>
-                    <span id="modal-proof-after" class="text-hex-teal font-bold">-</span>
-                </div>
-                <div class="flex justify-between text-xs sm:text-sm">
-                    <span class="text-slate-400">ลูกค้า:</span>
-                    <span id="modal-proof-customer" class="text-hex-goldLight font-medium">-</span>
-                </div>
-                <div class="flex justify-between text-xs sm:text-sm">
-                    <span class="text-slate-400">ระยะเวลาที่ใช้:</span>
-                    <span id="modal-proof-duration" class="text-emerald-400 font-medium">-</span>
-                </div>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-hex-gold/10 border border-hex-gold/30">
-                <p class="text-xs text-hex-goldBright font-semibold mb-1">รีวิวจากลูกค้า:</p>
-                <p id="modal-proof-review" class="text-xs sm:text-sm text-slate-200 italic">"-"</p>
-            </div>
-
-            <div class="mt-4 pt-4 border-t border-white/10 text-center">
-                <button type="button" onclick="closeProofModal()" class="px-6 py-2 rounded-xl text-xs font-semibold hex-btn-gold">ปิดหน้าต่าง</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL 2: QR CODE PAYMENT & ANTI-FAKE SLIP SCANNER MODAL -->
-    <div id="qr-checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="hex-card rounded-3xl max-w-2xl w-full p-5 sm:p-7 relative border-hex-gold/70 max-h-[92vh] overflow-y-auto shadow-2xl">
-            <button type="button" onclick="closeQrCheckoutModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-lg bg-white/5 hover:bg-white/10">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="flex items-center gap-2 text-hex-goldBright text-xs font-bold uppercase tracking-wider mb-1">
-                <i data-lucide="shield-check" class="w-4 h-4 text-hex-teal"></i>
-                <span>SECURE QR PAYMENT & ANTI-FAKE SLIP VERIFICATION</span>
-            </div>
-            <h3 class="font-display font-bold text-xl sm:text-2xl text-white mb-4">ชำระเงิน & อัปโหลดสลิปยืนยันออเดอร์</h3>
-
-            <div class="grid md:grid-cols-12 gap-6 items-start">
-                <!-- Left: Official Thai QR Payment Card -->
-                <div class="md:col-span-5 bg-white rounded-2xl overflow-hidden shadow-xl border-2 border-slate-200 text-slate-800">
-                    <div class="bg-[#1A4B77] py-2.5 px-3 flex items-center justify-center gap-2 text-white">
-                        <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
-                            <rect x="4" y="4" width="11" height="11" rx="2" stroke="white" stroke-width="2.5"/>
-                            <rect x="21" y="4" width="11" height="11" rx="2" stroke="white" stroke-width="2.5"/>
-                            <rect x="4" y="21" width="11" height="11" rx="2" stroke="white" stroke-width="2.5"/>
-                            <path d="M21 21H27V27H21V21Z" fill="#10B981"/>
-                            <path d="M27 27L33 32H21L27 27Z" fill="#10B981"/>
-                        </svg>
-                        <div class="leading-tight text-left">
-                            <p class="text-[11px] font-bold tracking-wider">THAI QR</p>
-                            <p class="text-[10px] font-semibold tracking-wider text-sky-200">PAYMENT</p>
-                        </div>
-                    </div>
-
-                    <div class="p-3.5 text-center">
-                        <div class="inline-flex items-center border border-[#1A4B77] px-2.5 py-0.5 rounded mb-2.5">
-                            <span class="text-[11px] font-bold text-[#1A4B77]">Prompt</span>
-                            <span class="text-[11px] font-bold bg-[#1A4B77] text-white px-1 ml-0.5 rounded-[2px]">Pay</span>
-                        </div>
-
-                        <div class="w-44 h-44 mx-auto bg-white p-1.5 border border-slate-200 rounded-lg relative flex items-center justify-center overflow-hidden">
-                            <img id="qr-real-image" src="qr.jpg" alt="Thai QR Payment" onerror="this.classList.add('hidden'); document.getElementById('qr-fallback-svg').classList.remove('hidden');" class="w-full h-full object-contain">
-                            
-                            <div id="qr-fallback-svg" class="hidden w-full h-full relative flex items-center justify-center">
-                                <svg viewBox="0 0 29 29" class="w-full h-full" shape-rendering="crispEdges">
-                                    <rect width="29" height="29" fill="#FFFFFF"/>
-                                    <path d="M1,1h7v7h-7z M2,2v5h5v-5z M3,3h3v3h-3z" fill="#000"/>
-                                    <path d="M21,1h7v7h-7z M22,2v5h5v-5z M23,3h3v3h-3z" fill="#000"/>
-                                    <path d="M1,21h7v7h-7z M2,22v5h5v-5z M3,23h3v3h-3z" fill="#000"/>
-                                    <path d="M10,1h2v2h-2z M14,1h1v3h-1z M17,2h2v1h-2z M9,4h3v1h-3z M13,5h2v2h-2z M16,4h3v2h-3z M10,7h2v2h-2z M15,7h1v2h-1z M18,7h2v1h-2z M1,10h2v2h-2z M5,9h2v3h-2z M8,10h3v1h-3z M12,9h2v3h-2z M16,10h2v2h-2z M20,9h3v2h-3z M25,10h3v1h-3z M2,13h3v2h-3z M7,13h2v1h-2z M19,13h2v2h-2z M23,12h2v3h-2z M26,14h2v2h-2z M1,16h2v3h-2z M4,17h3v1h-3z M8,16h2v2h-2z M19,16h3v1h-3z M24,17h2v2h-2z M27,16h1v3h-1z M10,19h2v2h-2z M14,19h2v1h-2z M18,19h2v2h-2z M21,21h2v2h-2z M25,21h3v1h-3z M10,22h1v3h-1z M13,22h3v2h-3z M17,23h2v2h-2z M22,24h2v3h-2z M26,23h2v3h-2z M9,26h3v2h-3z M14,26h2v2h-2z M18,26h3v2h-3z M25,27h3v1h-3z" fill="#000"/>
-                                </svg>
-                                <div class="absolute w-7 h-7 bg-white rounded flex items-center justify-center shadow-sm border border-slate-200">
-                                    <div class="w-4 h-4 border-2 border-[#1A4B77] rounded-[2px] relative">
-                                        <div class="w-2 h-2 bg-[#10B981] absolute -bottom-0.5 -right-0.5"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p class="text-xs font-bold text-[#10B981] mt-2">สแกน QR เพื่อจ่าย</p>
-                        <p class="text-xs font-bold text-slate-900 mt-0.5">ชื่อ: นาย ภูรี สุวรรณ</p>
-                        <p class="text-[11px] font-semibold text-slate-700">บัญชี: xxx-x-x8583-x</p>
-                        <p class="text-[10px] text-slate-500">เลขที่อ้างอิง: 004999034404938</p>
-
-                        <div class="mt-2.5 py-1.5 px-2 rounded-lg bg-amber-50 border border-amber-300">
-                            <span class="text-[10px] text-amber-800 block">ยอดที่ต้องโอนตรงเป๊ะ</span>
-                            <span id="checkout-qr-amount" class="font-display font-bold text-lg text-amber-700">220 บาท</span>
-                        </div>
-                    </div>
-
-                    <div class="border-t border-slate-200 py-1.5 px-3 bg-slate-50 flex items-center justify-center gap-1.5 text-[10px] text-slate-600">
-                        <span class="font-extrabold text-[#138F2D] text-xs">K+</span>
-                        <span>Accepts all banks | รับเงินได้จากทุกธนาคาร</span>
-                    </div>
-                </div>
-
-                <!-- Right: Order Info, Contact Check & Anti-Fake Slip Scanner -->
-                <div class="md:col-span-7 space-y-3.5 text-xs">
-                    <div class="p-3.5 rounded-xl bg-hex-dark border border-white/10 space-y-1.5">
-                        <div class="flex justify-between">
-                            <span class="text-slate-400">แพ็กเกจ:</span>
-                            <span id="checkout-service-name" class="font-bold text-white">-</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-400">รายละเอียด:</span>
-                            <span id="checkout-detail-text" class="text-hex-goldLight font-medium">-</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-400">ช่องทางรับคำเชิญ / ติดต่อกลับ:</span>
-                            <span id="checkout-contact-display" class="text-hex-teal font-semibold">-</span>
-                        </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-xl bg-hex-dark/90 border border-hex-teal/40 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <label class="font-bold text-white flex items-center gap-1.5">
-                                <i data-lucide="upload-cloud" class="w-4 h-4 text-hex-teal"></i>
-                                <span>อัปโหลดรูปภาพสลิปโอนเงิน</span>
-                            </label>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                                ระบบตรวจสลิปอัตโนมัติ
-                            </span>
-                        </div>
-
-                        <input type="file" id="checkout-slip-input" accept="image/*" onchange="handleSlipUploadAndVerify(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-hex-gold file:text-hex-dark hover:file:bg-hex-goldBright cursor-pointer">
-
-                        <div id="slip-scanner-panel" class="hidden pt-2 border-t border-white/10 space-y-2.5">
-                            <div class="flex items-start gap-3">
-                                <img id="checkout-slip-preview" src="" alt="Slip Preview" class="w-16 h-24 object-cover rounded-lg border border-white/20 flex-shrink-0 bg-black">
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center justify-between gap-1 mb-1">
-                                        <span id="slip-scan-status-title" class="font-bold text-xs text-hex-teal">กำลังสแกนตรวจสอบสลิป...</span>
-                                        <span id="slip-trust-score-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-white">0%</span>
-                                    </div>
-                                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2">
-                                        <div id="slip-trust-bar" class="h-full w-0 bg-hex-teal transition-all duration-500"></div>
-                                    </div>
-                                    <ul id="slip-checklist" class="space-y-1 text-[11px] text-slate-300"></ul>
-                                </div>
-                            </div>
-
-                            <div id="slip-fraud-warning" class="hidden p-2.5 rounded-lg bg-rose-950/80 border border-rose-500 text-rose-200 text-[11px] leading-relaxed">
-                                <strong>⚠️ ระบบตรวจพบความผิดปกติของสลิป:</strong> <span id="slip-fraud-reason"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="button" id="btn-confirm-payment" onclick="submitVerifiedOrder()" disabled class="w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm bg-slate-700 text-slate-400 cursor-not-allowed transition flex items-center justify-center gap-2">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span id="btn-confirm-payment-text">กรุณาอัปโหลดสลิปโอนเงินเพื่อยืนยัน</span>
-                    </button>
-
-                    <p class="text-[11px] text-slate-400 text-center">
-                        * เมื่อยืนยันแล้ว ระบบจะส่งออเดอร์และสลิปแจ้งเตือนเข้า Discord ของร้านทันที จากนั้นเราจะส่งคำเชิญและทักกลับไปหาคุณครับ
+                    <p class="text-xs text-slate-400 max-w-md leading-relaxed">
+                        บริการรับจ้างเก็บพาส Prismatic Tour และปั่นภารกิจอีเวนต์ Teamfight Tactics เล่นมือ 100% ติดต่อสอบถามหรือเช็กคิวได้ผ่าน Discord และ Facebook
                     </p>
                 </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="https://discord.gg/ms5cUMSVN" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition">
+                        <i data-lucide="message-square" class="w-4 h-4"></i>
+                        <span>เข้าร่วม Discord ร้าน</span>
+                    </a>
+
+                    <a href="https://www.facebook.com/profile.php?id=61597510591072" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition">
+                        <i data-lucide="facebook" class="w-4 h-4"></i>
+                        <span>เพจ Facebook</span>
+                    </a>
+
+                    <a id="contact-tiktok-card" href="https://www.tiktok.com/@bbroocoolii?lang=th-TH" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold items-center gap-2 transition">
+                        <i data-lucide="radio" class="w-4 h-4"></i>
+                        <span>ดู Live สดบน TikTok</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+                <span>© 2026 BROCOLII TFT Service. Not affiliated with Riot Games.</span>
+                <span>รับชำระผ่าน PromptPay (นาย ภูรี สุวรรณ) เท่านั้น</span>
+            </div>
+        </div>
+    </footer>
+    <!-- #endregion -->
+
+    <!-- #region 8. QR CHECKOUT MODAL & TOAST (หน้าต่างสแกน QR & แนบสลิป) -->
+    <div id="qr-checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+        <div class="relative w-full max-w-lg rounded-3xl bg-[#0E152B] border border-amber-400/40 p-5 sm:p-7 shadow-2xl my-auto">
+            <button type="button" onclick="closeQrCheckoutModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition" aria-label="ปิดหน้าต่าง">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="mb-4">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">PROMPTPAY QR PAYMENT</span>
+                <h3 class="font-display font-bold text-xl text-white mt-0.5">สแกนชำระเงิน & แนบหลักฐานการโอน</h3>
+            </div>
+
+            <!-- Order Summary Pill -->
+            <div class="p-3.5 rounded-2xl bg-[#070B19] border border-white/10 mb-4 flex items-center justify-between gap-3">
+                <div>
+                    <div id="modal-service-title" class="text-xs sm:text-sm font-bold text-white">เก็บพาส Prismatic Tour</div>
+                    <div id="modal-customer-label" class="text-[11px] text-slate-400">ลูกค้า: -</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-[10px] text-slate-400">ยอดที่ต้องโอน</div>
+                    <div class="font-display font-extrabold text-xl text-amber-300"><span id="modal-total-amount">220</span> บาท</div>
+                </div>
+            </div>
+
+            <!-- QR Image Box -->
+            <div class="p-4 rounded-2xl bg-white text-slate-900 text-center mb-4">
+                <div class="text-xs font-extrabold text-[#003D6B] tracking-wide mb-2">THAI QR PAYMENT • PROMPTPAY</div>
+                <img id="promptpay-qr-img" src="qr.jpg" onerror="handleQrImageFallback(this)" alt="QR Code ชำระเงิน นาย ภูรี สุวรรณ" class="w-52 h-52 sm:w-56 sm:h-56 mx-auto object-contain rounded-xl border border-slate-200">
+                <div class="mt-2.5 text-xs font-bold text-slate-800">ชื่อบัญชี: นาย ภูรี สุวรรณ</div>
+                <div class="text-[11px] text-slate-500">เลขที่บัญชี: xxx-x-x8583-x</div>
+            </div>
+
+            <!-- Slip Upload & Verification -->
+            <div class="space-y-3">
+                <label class="block text-xs font-semibold text-slate-200">
+                    อัปโหลดรูปภาพสลิปโอนเงิน <span class="text-rose-400">*</span>
+                </label>
+
+                <label for="slip-file-input" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-dashed border-amber-400/40 hover:border-amber-400 bg-[#070B19]/70 cursor-pointer transition text-center">
+                    <i data-lucide="upload-cloud" class="w-7 h-7 text-amber-300 mb-1.5"></i>
+                    <span id="slip-file-label" class="text-xs font-semibold text-white">คลิกเพื่อเลือกรูปสลิป (JPG / PNG / WEBP)</span>
+                    <span class="text-[10px] text-slate-400 mt-0.5">ระบบจะตรวจสอบความถูกต้องของสลิปอัตโนมัติก่อนส่ง</span>
+                    <input type="file" id="slip-file-input" accept="image/jpeg,image/png,image/webp" onchange="handleSlipFileSelected(event)" class="hidden">
+                </label>
+
+                <!-- Slip Preview & Verification Status -->
+                <div id="slip-status-box" class="hidden p-3 rounded-xl border text-xs space-y-2">
+                    <div class="flex items-center gap-3">
+                        <img id="slip-preview-thumb" src="" alt="ตัวอย่างสลิป" class="w-12 h-16 object-cover rounded-lg border border-white/20 flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div id="slip-verify-title" class="font-bold text-white truncate">กำลังตรวจสอบสลิป...</div>
+                            <div id="slip-verify-detail" class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">โปรดรอสักครู่</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-submit-order-slip" onclick="submitOrderWithSlip()" disabled class="w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm bg-slate-700 text-slate-400 cursor-not-allowed flex items-center justify-center gap-2 transition">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>ยืนยันการโอนเงิน & ส่งออเดอร์</span>
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script>
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-        }
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- #endregion -->
 
-        // =========================================================
-        // ตั้งค่าร้านและราคาทั้งหมดได้ตรงนี้จุดเดียว (SHOP_CONFIG)
-        // =========================================================
+    <script>
+        // #region A. SHOP_CONFIG (ตั้งค่าร้าน สถานะคิว และราคาทั้งหมดตรงนี้จุดเดียว)
         const SHOP_CONFIG = {
             BRAND_NAME: "BROCOLII TFT",
             IS_TIKTOK_LIVE: false, // เปลี่ยนเป็น true ตอนเปิดไลฟ์เล่นเกม TikTok
-            QUEUE_OPEN: true,      // true = คิวว่างพร้อมรับงาน | false = คิวเต็มชั่วคราว
-            QUEUE_TEXT: "คิวว่างพร้อมรับงาน (3/5)",
-            PROMO_REMAINING: 5,    // จำนวนสิทธิ์โปรโมชั่น 5 คนแรกที่เหลือ
+
+            // --- ระบบจัดการคิวปกติ & คิวเร่งด่วน ---
+            QUEUE: {
+                MAX_SLOTS: 5,         // รับคิวปกติสูงสุดกี่คิว
+                REMAINING_SLOTS: 3,   // เหลือคิวว่างกี่คิว (ใส่ 0 = คิวเต็ม)
+                EXPRESS_MAX: 1,       // คิวแบบเร่งด่วนรับแค่ 1 เท่านั้น
+                EXPRESS_REMAINING: 1  // คิวเร่งด่วนที่เหลือ (1 = ว่าง 1 คิว | 0 = คิวเร่งด่วนเต็ม)
+            },
+
+            PROMO_REMAINING: 5, // จำนวนสิทธิ์โปรโมชั่น 5 คนแรกที่เหลือ
 
             // --- ตั้งค่าราคาบริการทั้งหมด (แก้ไขตัวเลขตรงนี้ได้เลย ระบบจะอัปเดตทั้งหน้าเว็บอัตโนมัติ) ---
             PRICES: {
-                PASS_PER_5_LEVELS: 25,  // ราคาต่อ 5 เลเวล (เริ่มต้น 25 บาท)
-                FULL_PASS_40: 220,      // ราคาเหมาพาส LV.1 -> LV.40
-                THANKYOU_20_PROMO: 99,  // ราคาโปร 5 คนแรก (ภารกิจ 20 เกม)
-                THANKYOU_20_NORMAL: 120,// ราคาปกติ (ภารกิจ 20 เกม)
-                COLLECTION_360: 349,    // ราคาเหมาคอลเลกชันทัวร์ 360 แต้ม
-                ALL_COMBO: 299,         // ราคาคอมโบเหมาหมดทุกอย่าง (LV.40 + 20 เกม + 360 แต้ม)
-                EXPRESS_PERCENT: 30     // บวกเพิ่มกี่ % สำหรับลัดคิวเร่งด่วน (เช่น 30 = +30%)
+                PASS_PER_5_LEVELS: 25,     // ราคาต่อ 5 เลเวล (เริ่มต้น 25 บาท)
+                FULL_PASS_40: 220,         // ราคาเหมาพาส LV.1 -> LV.40
+                THANKYOU_20_PROMO: 99,     // ราคาโปร 5 คนแรก (ภารกิจ 20 เกม)
+                THANKYOU_20_OVER10: 79,    // ราคาพิเศษเมื่อเล่นไปแล้วมากกว่า 10 เกม
+                THANKYOU_20_NORMAL: 120,   // ราคาปกติ (ภารกิจ 20 เกม)
+                COLLECTION_PER_POINT: 1.5, // ราคาคอลเลกชันทัวร์ต่อ 1 แต้ม (1 แต้ม = 1.5 บาท)
+                COLLECTION_360: 349,       // ราคาเหมาคอลเลกชันทัวร์ตั้งแต่ 0 ถึง 360 แต้ม
+                ALL_COMBO: 649,            // ราคาคอมโบเหมาหมดทุกอย่าง (LV.40 + 20 เกม + 360 แต้ม)
+                EXPRESS_PERCENT: 30        // บวกเพิ่มกี่ % สำหรับลัดคิวเร่งด่วน (เช่น 30 = +30%)
             },
 
             RELAY_URL: "https://tft-order-relay.konpue.workers.dev/",
@@ -1114,47 +839,55 @@
             FACEBOOK_PAGE: "https://www.facebook.com/profile.php?id=61597510591072",
             TIKTOK_URL: "https://www.tiktok.com/@bbroocoolii?lang=th-TH"
         };
+        // #endregion
 
-        // ---------------------------------------------------------
-        // 1. TOAST & CLIPBOARD HELPERS
-        // ---------------------------------------------------------
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100',
-                error: 'bg-rose-950/95 border-rose-400 text-rose-100',
-                info: 'bg-hex-card/95 border-hex-goldBright text-hex-goldLight'
-            };
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        function copyToClipboard(text, successMsg) {
-            const tempInput = document.createElement('textarea');
-            tempInput.value = text;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMsg, 'success');
-            } catch (err) {
-                showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเอง', 'error');
+        // #region B. CREDITS DATA & GLOBAL STATE (ข้อมูลเครดิตลูกค้า & ตัวแปรระบบ)
+        const creditsData = [
+            {
+                customer: "คุณ K***z (Discord)",
+                service: "เก็บพาส LV.1 → LV.40 + ภารกิจ 20 เกม",
+                duration: "เสร็จภายใน 2 วัน",
+                note: "อัปเดตเลเวลให้ดูทุกวัน งานไวมากครับ"
+            },
+            {
+                customer: "คุณ N***m (Facebook)",
+                service: "ภารกิจขอบคุณ 20 เกม (Chibi Mythic)",
+                duration: "เสร็จภายใน 1 วัน",
+                note: "เปิดสตรีมให้ดูใน Discord สบายใจมาก"
+            },
+            {
+                customer: "คุณ T***p (Discord)",
+                service: "คอลเลกชันทัวร์ 360 แต้ม",
+                duration: "เสร็จภายใน 2 วัน",
+                note: "เก็บแต้มครบตามนัด ปลอดภัยไม่มีปัญหา"
             }
-            document.body.removeChild(tempInput);
-        }
+        ];
 
-        // ---------------------------------------------------------
-        // 2. INITIALIZE SHOP VISUALS & SYNC PRICES
-        // ---------------------------------------------------------
+        let activeService = 'full_pass';
+        let currentQuoteState = {
+            serviceName: 'เก็บพาส Prismatic Tour',
+            detailText: 'LV.1 → LV.40',
+            durationText: '1 - 3 วัน',
+            finalPrice: 220,
+            isExpress: false,
+            isStream: false,
+            isPromo99: false,
+            isOver10Thankyou: false
+        };
+
+        let verifiedSlipState = {
+            valid: false,
+            file: null,
+            sha256: '',
+            ocrSummary: '',
+            warningFlags: []
+        };
+        // #endregion
+
+        // #region C. INITIALIZE SHOP UI, PRICES & QUEUE STATUS
         function initShopVisuals() {
             const P = SHOP_CONFIG.PRICES;
+            const Q = SHOP_CONFIG.QUEUE;
             document.getElementById('brand-name-display').textContent = SHOP_CONFIG.BRAND_NAME;
             document.getElementById('footer-brand-name').textContent = SHOP_CONFIG.BRAND_NAME;
             document.getElementById('promo-slots-count').textContent = SHOP_CONFIG.PROMO_REMAINING;
@@ -1162,8 +895,10 @@
             // Sync price labels across all cards and calculator
             document.querySelectorAll('.price-promo99').forEach(el => el.textContent = P.THANKYOU_20_PROMO);
             document.querySelectorAll('.price-thankyou').forEach(el => el.textContent = P.THANKYOU_20_NORMAL);
+            document.querySelectorAll('.price-thankyou-over10').forEach(el => el.textContent = P.THANKYOU_20_OVER10);
             document.querySelectorAll('.price-per5').forEach(el => el.textContent = P.PASS_PER_5_LEVELS);
             document.querySelectorAll('.price-fullpass').forEach(el => el.textContent = P.FULL_PASS_40);
+            document.querySelectorAll('.price-collection-rate').forEach(el => el.textContent = P.COLLECTION_PER_POINT);
             document.querySelectorAll('.price-collection').forEach(el => el.textContent = P.COLLECTION_360);
             document.querySelectorAll('.price-combo').forEach(el => el.textContent = P.ALL_COMBO);
 
@@ -1172,22 +907,71 @@
             document.querySelectorAll('.price-combo-normal').forEach(el => el.textContent = normalSum);
             document.querySelectorAll('.price-combo-save').forEach(el => el.textContent = comboSave);
 
+            // Sync Normal Queue Status
+            const remainSlots = Math.max(0, Math.min(Q.MAX_SLOTS, Q.REMAINING_SLOTS));
+            const isQueueOpen = remainSlots > 0;
             const badge = document.getElementById('queue-status-badge');
             const ping = document.getElementById('queue-ping');
             const dot = document.getElementById('queue-dot');
             const text = document.getElementById('queue-text');
-            if (SHOP_CONFIG.QUEUE_OPEN) {
+            const fullAlertBox = document.getElementById('queue-full-alert-box');
+            const checkoutBtn = document.getElementById('btn-open-qr-checkout');
+            const checkoutBtnText = document.getElementById('btn-open-qr-text');
+
+            document.getElementById('queue-full-max').textContent = Q.MAX_SLOTS;
+
+            if (isQueueOpen) {
                 badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-medium select-none';
                 ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
                 dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400';
-                text.textContent = SHOP_CONFIG.QUEUE_TEXT;
+                text.textContent = `คิวว่างเหลือ ${remainSlots}/${Q.MAX_SLOTS} คิว`;
+                fullAlertBox.classList.add('hidden');
+                checkoutBtn.disabled = false;
+                checkoutBtn.className = 'w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base hex-btn-gold flex items-center justify-center gap-2 shadow-hex-gold';
+                checkoutBtnText.textContent = 'ชำระเงินผ่าน QR & แนบสลิป';
             } else {
-                badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-950/80 border border-amber-500/40 text-amber-300 text-xs font-medium select-none';
+                badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-950/85 border border-rose-500/50 text-rose-300 text-xs font-medium select-none';
                 ping.className = 'hidden';
-                dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400';
-                text.textContent = 'คิวเต็มชั่วคราว (จองคิวได้)';
+                dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500';
+                text.textContent = `คิวเต็มแล้ว (0/${Q.MAX_SLOTS} คิว)`;
+                fullAlertBox.classList.remove('hidden');
+                checkoutBtn.disabled = true;
+                checkoutBtn.className = 'w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm sm:text-base bg-slate-700 text-slate-400 cursor-not-allowed flex items-center justify-center gap-2';
+                checkoutBtnText.textContent = 'คิวปกติเต็มชั่วคราว (กดจองคิวด้านล่าง)';
             }
 
+            // Sync Express Queue Status (Max 1 slot)
+            const expressRemain = Math.max(0, Math.min(Q.EXPRESS_MAX, Q.EXPRESS_REMAINING));
+            const isExpressOpen = expressRemain > 0;
+            const expressBadge = document.getElementById('express-queue-badge');
+            const expressText = document.getElementById('express-queue-text');
+            const expressRow = document.getElementById('express-option-row');
+            const expressCheckbox = document.getElementById('opt-express');
+            const expressSubtext = document.getElementById('express-slot-subtext');
+            const expressOptBadge = document.getElementById('express-option-badge');
+
+            if (isExpressOpen) {
+                expressBadge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-950/80 border border-amber-500/40 text-amber-300 text-xs font-medium select-none';
+                expressText.textContent = `คิวด่วนว่าง ${expressRemain}/${Q.EXPRESS_MAX}`;
+                expressRow.className = 'flex items-center justify-between p-3 rounded-xl bg-hex-dark/60 border border-white/10 cursor-pointer';
+                expressCheckbox.disabled = false;
+                expressSubtext.textContent = `จำกัด ${Q.EXPRESS_MAX} คิวเท่านั้น • ว่าง ${expressRemain}/${Q.EXPRESS_MAX} คิว`;
+                expressSubtext.className = 'text-[11px] text-amber-300';
+                expressOptBadge.textContent = `+${P.EXPRESS_PERCENT}%`;
+                expressOptBadge.className = 'text-xs font-semibold text-hex-goldBright';
+            } else {
+                expressBadge.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-600 text-slate-400 text-xs font-medium select-none';
+                expressText.textContent = `คิวด่วนเต็ม (0/${Q.EXPRESS_MAX})`;
+                expressRow.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-900/50 border border-white/5 opacity-65 cursor-not-allowed';
+                expressCheckbox.checked = false;
+                expressCheckbox.disabled = true;
+                expressSubtext.textContent = `คิวเร่งด่วนเต็มแล้ว (0/${Q.EXPRESS_MAX} คิว)`;
+                expressSubtext.className = 'text-[11px] text-rose-400';
+                expressOptBadge.textContent = 'เต็ม';
+                expressOptBadge.className = 'text-xs font-semibold text-rose-400';
+            }
+
+            // TikTok Live Badge
             const heroTikTokBtn = document.getElementById('hero-tiktok-btn');
             const contactTikTokCard = document.getElementById('contact-tiktok-card');
             if (SHOP_CONFIG.IS_TIKTOK_LIVE) {
@@ -1203,28 +987,30 @@
             }
         }
 
-        // ---------------------------------------------------------
-        // 3. INTERACTIVE PRICE CALCULATOR (MAX LV.40)
-        // ---------------------------------------------------------
-        let activeService = 'full_pass';
-        let currentQuoteState = {
-            serviceName: 'เก็บพาส Prismatic Tour',
-            detailText: 'LV. 1 → LV. 40 (39 เลเวล)',
-            durationText: '1 - 2 วัน',
-            finalPrice: SHOP_CONFIG.PRICES.FULL_PASS_40,
-            isExpress: false,
-            isStream: false,
-            isPromo99: false
-        };
+        function renderCredits() {
+            const grid = document.getElementById('credits-grid');
+            grid.innerHTML = creditsData.map(item => `
+                <div class="p-5 rounded-2xl bg-hex-panel/80 border border-white/10 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-300">${item.customer}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">${item.duration}</span>
+                    </div>
+                    <div class="text-sm font-semibold text-white">${item.service}</div>
+                    <p class="text-xs text-slate-400">“${item.note}”</p>
+                </div>
+            `).join('');
+        }
+        // #endregion
 
+        // #region D. PRICE CALCULATOR LOGIC (ระบบคำนวณราคา เลเวล / 20 เกม / คอลเลกชัน)
         function setCalcService(serviceKey) {
             activeService = serviceKey;
-            document.querySelectorAll('.service-tab').forEach(btn => {
-                btn.className = 'service-tab p-3 rounded-xl border text-left transition flex items-center gap-2.5 bg-hex-dark/60 border-white/10 text-slate-300 hover:border-white/30';
+            document.querySelectorAll('.srv-selector-btn').forEach(btn => {
+                btn.className = 'srv-selector-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-hex-dark/70 border-white/10 text-slate-300 hover:border-white/30';
             });
-            const activeBtn = document.getElementById(`btn-service-${serviceKey}`);
+            const activeBtn = document.getElementById(`srv-btn-${serviceKey}`);
             if (activeBtn) {
-                activeBtn.className = 'service-tab p-3 rounded-xl border text-left transition flex items-center gap-2.5 bg-hex-gold/20 border-hex-gold text-white';
+                activeBtn.className = 'srv-selector-btn p-3.5 rounded-xl border text-left transition flex items-center gap-3 bg-amber-500/15 border-amber-400 text-white';
             }
 
             document.getElementById('level-inputs-group').classList.toggle('hidden', serviceKey !== 'full_pass');
@@ -1232,55 +1018,140 @@
             document.getElementById('collection-inputs-group').classList.toggle('hidden', serviceKey !== 'collection_tour');
             document.getElementById('combo-inputs-group').classList.toggle('hidden', serviceKey !== 'all_combo');
 
-            if (serviceKey === 'thankyou_20' && SHOP_CONFIG.PROMO_REMAINING > 0) {
-                document.getElementById('opt-promo99').checked = true;
+            const promoRow = document.getElementById('promo99-option-row');
+            const promoCheckbox = document.getElementById('opt-promo99');
+            if (serviceKey === 'thankyou_20') {
+                promoRow.classList.remove('hidden');
+                promoRow.classList.add('flex');
+                promoCheckbox.checked = SHOP_CONFIG.PROMO_REMAINING > 0;
             } else {
-                document.getElementById('opt-promo99').checked = false;
+                promoRow.classList.add('hidden');
+                promoRow.classList.remove('flex');
+                promoCheckbox.checked = false;
             }
 
             updateCalculator();
         }
 
-        function handleLevelSliderInput(changedAxis) {
-            const curSlider = document.getElementById('current-lv-slider');
-            const tarSlider = document.getElementById('target-lv-slider');
-            let cur = parseInt(curSlider.value, 10) || 1;
-            let tar = parseInt(tarSlider.value, 10) || 40;
-
-            if (changedAxis === 'current') {
-                if (cur > 35) cur = 35;
-                if (tar < cur + 5) {
-                    tar = Math.min(40, cur + 5);
-                }
-            } else {
-                if (tar < 6) tar = 6;
-                if (tar > 40) tar = 40;
-                if (cur > tar - 5) {
-                    cur = Math.max(1, tar - 5);
-                }
+        // Pass Level Sliders (Min gap 5 levels, Max LV.40)
+        function handleCurrentLevelInput() {
+            const curSlider = document.getElementById('current-lvl-slider');
+            const tgtSlider = document.getElementById('target-lvl-slider');
+            let cur = parseInt(curSlider.value, 10);
+            let tgt = parseInt(tgtSlider.value, 10);
+            if (cur > 35) {
+                cur = 35;
+                curSlider.value = 35;
             }
-
-            curSlider.value = cur;
-            tarSlider.value = tar;
+            if (tgt - cur < 5) {
+                tgt = Math.min(40, cur + 5);
+                tgtSlider.value = tgt;
+            }
             updateCalculator();
         }
 
-        function setQuickTargetLv(targetLv) {
-            const curSlider = document.getElementById('current-lv-slider');
-            const tarSlider = document.getElementById('target-lv-slider');
-            let cur = parseInt(curSlider.value, 10) || 1;
-            if (cur > targetLv - 5) {
-                cur = Math.max(1, targetLv - 5);
+        function handleTargetLevelInput() {
+            const curSlider = document.getElementById('current-lvl-slider');
+            const tgtSlider = document.getElementById('target-lvl-slider');
+            let cur = parseInt(curSlider.value, 10);
+            let tgt = parseInt(tgtSlider.value, 10);
+            if (tgt < 6) {
+                tgt = 6;
+                tgtSlider.value = 6;
+            }
+            if (tgt - cur < 5) {
+                cur = Math.max(1, tgt - 5);
                 curSlider.value = cur;
             }
-            tarSlider.value = targetLv;
             updateCalculator();
+        }
+
+        function applyLevelPreset(cur, tgt) {
+            document.getElementById('current-lvl-slider').value = cur;
+            document.getElementById('target-lvl-slider').value = tgt;
+            updateCalculator();
+        }
+
+        // Collection Tour Points (Slider + Number Input synced)
+        function setCollectionValues(cur, tgt) {
+            document.getElementById('current-pts-slider').value = cur;
+            document.getElementById('current-pts-input').value = cur;
+            document.getElementById('target-pts-slider').value = tgt;
+            document.getElementById('target-pts-input').value = tgt;
+            updateCalculator();
+        }
+
+        function handleCurrentPtsInput() {
+            let cur = parseInt(document.getElementById('current-pts-slider').value, 10) || 0;
+            let tgt = parseInt(document.getElementById('target-pts-slider').value, 10) || 5;
+            if (cur > 355) cur = 355;
+            if (tgt - cur < 5) {
+                tgt = Math.min(360, cur + 5);
+            }
+            setCollectionValues(cur, tgt);
+        }
+
+        function handleTargetPtsInput() {
+            let cur = parseInt(document.getElementById('current-pts-slider').value, 10) || 0;
+            let tgt = parseInt(document.getElementById('target-pts-slider').value, 10) || 5;
+            if (tgt < 5) tgt = 5;
+            if (tgt - cur < 5) {
+                cur = Math.max(0, tgt - 5);
+            }
+            setCollectionValues(cur, tgt);
+        }
+
+        function handleCurrentPtsNumberInput() {
+            const raw = document.getElementById('current-pts-input').value;
+            if (raw === '') return;
+            let cur = Math.max(0, Math.min(355, parseInt(raw, 10) || 0));
+            let tgt = parseInt(document.getElementById('target-pts-slider').value, 10) || 360;
+            if (tgt - cur < 5) {
+                tgt = Math.min(360, cur + 5);
+            }
+            document.getElementById('current-pts-slider').value = cur;
+            document.getElementById('target-pts-slider').value = tgt;
+            document.getElementById('target-pts-input').value = tgt;
+            updateCalculator();
+        }
+
+        function handleTargetPtsNumberInput() {
+            const raw = document.getElementById('target-pts-input').value;
+            if (raw === '') return;
+            let tgt = Math.max(5, Math.min(360, parseInt(raw, 10) || 5));
+            let cur = parseInt(document.getElementById('current-pts-slider').value, 10) || 0;
+            if (tgt - cur < 5) {
+                cur = Math.max(0, tgt - 5);
+            }
+            document.getElementById('target-pts-slider').value = tgt;
+            document.getElementById('current-pts-slider').value = cur;
+            document.getElementById('current-pts-input').value = cur;
+            updateCalculator();
+        }
+
+        function finalizePtsInputs() {
+            let cur = Math.max(0, Math.min(355, parseInt(document.getElementById('current-pts-input').value, 10) || 0));
+            let tgt = Math.max(5, Math.min(360, parseInt(document.getElementById('target-pts-input').value, 10) || 360));
+            if (tgt - cur < 5) {
+                if (cur <= 355) tgt = Math.min(360, cur + 5);
+                else cur = Math.max(0, tgt - 5);
+            }
+            setCollectionValues(cur, tgt);
+        }
+
+        function applyCollectionPreset(cur, tgt) {
+            setCollectionValues(cur, tgt);
         }
 
         function updateCalculator() {
             const P = SHOP_CONFIG.PRICES;
-            const isPromo99 = document.getElementById('opt-promo99').checked;
-            const isExpress = document.getElementById('opt-express').checked;
+            const isThankyouService = activeService === 'thankyou_20';
+            const promoCheckbox = document.getElementById('opt-promo99');
+            if (!isThankyouService) {
+                promoCheckbox.checked = false;
+            }
+            const isPromo99 = isThankyouService && promoCheckbox.checked;
+            const isExpress = SHOP_CONFIG.QUEUE.EXPRESS_REMAINING > 0 && document.getElementById('opt-express').checked;
             const isStream = document.getElementById('opt-stream').checked;
 
             let serviceName = '';
@@ -1288,32 +1159,26 @@
             let durationText = '';
             let basePrice = 0;
             let discountAmount = 0;
+            let isOver10Thankyou = false;
 
             if (activeService === 'full_pass') {
-                const cur = parseInt(document.getElementById('current-lv-slider').value, 10) || 1;
-                const tar = parseInt(document.getElementById('target-lv-slider').value, 10) || 40;
-                const diff = Math.max(5, tar - cur);
+                const cur = parseInt(document.getElementById('current-lvl-slider').value, 10);
+                const tgt = parseInt(document.getElementById('target-lvl-slider').value, 10);
+                document.getElementById('current-lvl-val').textContent = cur;
+                document.getElementById('target-lvl-val').textContent = tgt;
 
-                document.getElementById('current-lv-val').textContent = cur;
-                document.getElementById('target-lv-val').textContent = tar;
-                document.getElementById('level-diff-badge').textContent = `+${diff} เลเวล`;
-
+                const diff = tgt - cur;
                 serviceName = 'เก็บพาส Prismatic Tour';
-                detailText = `LV. ${cur} → LV. ${tar} (${diff} เลเวล)`;
 
-                const rawPrice = Math.ceil(diff / 5) * P.PASS_PER_5_LEVELS;
-                if (cur === 1 && tar === 40) {
+                if (cur === 1 && tgt === 40) {
                     basePrice = P.FULL_PASS_40;
-                    discountAmount = Math.max(0, rawPrice - P.FULL_PASS_40);
-                    durationText = '1 - 2 วัน';
+                    detailText = 'LV.1 → LV.40 (เหมาเต็มพาส 40 เลเวล)';
+                    durationText = '2 - 3 วัน';
                 } else {
-                    if (rawPrice > P.FULL_PASS_40) {
-                        discountAmount = rawPrice - P.FULL_PASS_40;
-                        basePrice = P.FULL_PASS_40;
-                    } else {
-                        basePrice = rawPrice;
-                    }
-                    durationText = diff <= 15 ? 'ภายใน 24 ชม.' : '1 - 2 วัน';
+                    const blocksOf5 = Math.ceil(diff / 5);
+                    basePrice = Math.min(P.FULL_PASS_40, blocksOf5 * P.PASS_PER_5_LEVELS);
+                    detailText = `LV.${cur} → LV.${tgt} (เก็บเพิ่ม ${diff} เลเวล)`;
+                    durationText = diff <= 15 ? '1 - 2 วัน' : '2 - 3 วัน';
                 }
             } else if (activeService === 'thankyou_20') {
                 const played = parseInt(document.getElementById('played-games-slider').value, 10) || 0;
@@ -1321,53 +1186,87 @@
                 document.getElementById('played-games-val').textContent = played;
                 document.getElementById('remain-games-text').textContent = `${remain} เกม`;
 
+                const over10Hint = document.getElementById('thankyou-over10-hint');
+                const promoPriceBadge = document.getElementById('promo99-option-price');
+
                 serviceName = 'ภารกิจขอบคุณ 20 เกม (Chibi Mythic)';
                 detailText = `ปั่นเพิ่ม ${remain} เกม (ครบ 20 เกม PvP)`;
                 durationText = remain <= 10 ? 'ภายใน 12 - 24 ชม.' : '1 - 2 วัน';
 
-                if (isPromo99) {
-                    basePrice = P.THANKYOU_20_PROMO;
-                    discountAmount = Math.max(0, P.THANKYOU_20_NORMAL - P.THANKYOU_20_PROMO);
+                if (played > 10) {
+                    isOver10Thankyou = true;
+                    over10Hint.classList.remove('hidden');
+                    basePrice = P.THANKYOU_20_OVER10;
+                    discountAmount = Math.max(0, P.THANKYOU_20_NORMAL - P.THANKYOU_20_OVER10);
+                    promoPriceBadge.textContent = `${P.THANKYOU_20_OVER10}.-`;
                 } else {
-                    basePrice = Math.max(30, Math.round((remain / 20) * P.THANKYOU_20_NORMAL));
+                    over10Hint.classList.add('hidden');
+                    promoPriceBadge.textContent = `${P.THANKYOU_20_PROMO}.-`;
+                    if (isPromo99) {
+                        basePrice = P.THANKYOU_20_PROMO;
+                        discountAmount = Math.max(0, P.THANKYOU_20_NORMAL - P.THANKYOU_20_PROMO);
+                    } else {
+                        basePrice = P.THANKYOU_20_NORMAL;
+                    }
                 }
             } else if (activeService === 'collection_tour') {
-                const curPts = parseInt(document.getElementById('current-tour-pts-slider').value, 10) || 0;
-                const remainPts = 360 - curPts;
-                document.getElementById('current-tour-pts-val').textContent = curPts;
-                document.getElementById('remain-tour-pts-text').textContent = `${remainPts} แต้ม`;
+                const curPts = parseInt(document.getElementById('current-pts-slider').value, 10) || 0;
+                const tgtPts = parseInt(document.getElementById('target-pts-slider').value, 10) || 360;
+                const diffPts = Math.max(5, tgtPts - curPts);
+                document.getElementById('diff-pts-val').textContent = `${diffPts} แต้ม`;
 
-                serviceName = 'เก็บคอลเลกชันทัวร์ TFT';
-                detailText = `เก็บเพิ่ม ${remainPts} แต้ม (ครบ 360 แต้ม)`;
-                durationText = remainPts <= 180 ? 'ภายใน 24 ชม.' : '1 - 2 วัน';
-                basePrice = Math.max(40, Math.round((remainPts / 360) * P.COLLECTION_360));
+                serviceName = 'คอลเลกชันทัวร์ (Collection Tour)';
+                if (curPts === 0 && tgtPts === 360) {
+                    basePrice = P.COLLECTION_360;
+                    detailText = '0 → 360 แต้ม (เหมาครบ 360 แต้ม)';
+                    durationText = '1 - 2 วัน';
+                } else {
+                    const rawPointPrice = Math.round(diffPts * P.COLLECTION_PER_POINT);
+                    basePrice = Math.min(P.COLLECTION_360, rawPointPrice);
+                    detailText = `${curPts} → ${tgtPts} แต้ม (เก็บเพิ่ม ${diffPts} แต้ม)`;
+                    durationText = diffPts <= 160 ? 'ภายใน 24 ชม.' : '1 - 2 วัน';
+                }
             } else if (activeService === 'all_combo') {
-                serviceName = 'คอมโบเหมาหมดทุกกิจกรรม';
-                detailText = 'พาส LV.40 + 20 เกม Chibi + คอลเลกชัน 360 แต้ม';
-                durationText = '2 - 3 วัน';
+                serviceName = 'คอมโบเหมาหมดทุกอย่าง';
+                detailText = 'พาส LV.40 + ภารกิจ 20 เกม + คอลเลกชัน 360 แต้ม';
+                durationText = '2 - 4 วัน (Priority)';
                 basePrice = P.ALL_COMBO;
-                const normalSum = P.FULL_PASS_40 + P.THANKYOU_20_NORMAL + P.COLLECTION_360;
-                discountAmount = Math.max(0, normalSum - P.ALL_COMBO);
             }
 
-            let finalPrice = basePrice;
+            let expressFee = 0;
             if (isExpress) {
-                finalPrice = Math.round(finalPrice * (1 + P.EXPRESS_PERCENT / 100));
-                durationText = 'คิวเร่งด่วน (ไวขึ้น 2 เท่า)';
+                expressFee = Math.round(basePrice * (P.EXPRESS_PERCENT / 100));
+                durationText = 'เร่งด่วน (ไวขึ้น 2 เท่า)';
             }
+
+            const finalPrice = basePrice + expressFee;
 
             document.getElementById('summary-service-name').textContent = serviceName;
-            document.getElementById('summary-detail').textContent = detailText;
-            document.getElementById('summary-time').textContent = durationText;
-            document.getElementById('summary-price').textContent = finalPrice;
+            document.getElementById('summary-service-detail').textContent = detailText;
+            document.getElementById('est-duration-badge').textContent = durationText;
+            document.getElementById('summary-base-price').textContent = `${basePrice} บาท`;
 
             const discountRow = document.getElementById('summary-discount-row');
             if (discountAmount > 0) {
                 discountRow.classList.remove('hidden');
-                document.getElementById('summary-discount-val').textContent = `-${discountAmount} บาท`;
+                discountRow.classList.add('flex');
+                document.getElementById('summary-discount-val').textContent = `ประหยัดไป ${discountAmount} บาท`;
             } else {
                 discountRow.classList.add('hidden');
+                discountRow.classList.remove('flex');
             }
+
+            const expressRow = document.getElementById('summary-express-row');
+            if (expressFee > 0) {
+                expressRow.classList.remove('hidden');
+                expressRow.classList.add('flex');
+                document.getElementById('summary-express-val').textContent = `+${expressFee} บาท`;
+            } else {
+                expressRow.classList.add('hidden');
+                expressRow.classList.remove('flex');
+            }
+
+            document.getElementById('summary-total-price').textContent = finalPrice;
 
             currentQuoteState = {
                 serviceName,
@@ -1376,60 +1275,50 @@
                 finalPrice,
                 isExpress,
                 isStream,
-                isPromo99
+                isPromo99: isPromo99 && !isOver10Thankyou,
+                isOver10Thankyou
             };
         }
 
         function openPackageCheckout(serviceKey, usePromo99 = false) {
             setCalcService(serviceKey);
-            document.getElementById('opt-promo99').checked = Boolean(usePromo99);
+            if (serviceKey === 'thankyou_20') {
+                document.getElementById('opt-promo99').checked = Boolean(usePromo99);
+            }
             updateCalculator();
             document.getElementById('calculator').scrollIntoView({ behavior: 'smooth' });
             showToast('เลือกแพ็กเกจแล้ว! กรอกชื่อ Discord หรือ Facebook เพื่อชำระเงินได้เลยครับ', 'info');
         }
+        // #endregion
 
-        // ---------------------------------------------------------
-        // 4. CUSTOMER CONTACT & DISCORD WORKER RELAY
-        // ---------------------------------------------------------
+        // #region E. DISCORD RELAY & SLIP VERIFICATION (ส่งเข้า Cloudflare Worker + ตรวจสลิป)
         function getCustomerContactInfo() {
-            const discord = document.getElementById('customer-discord-input').value.trim();
-            const fb = document.getElementById('customer-fb-input').value.trim();
-            if (!discord && !fb) {
-                return null;
-            }
-            const parts = [];
-            if (discord) parts.push(`Discord: ${discord}`);
-            if (fb) parts.push(`Facebook: ${fb}`);
-            return {
-                discord: discord || '-',
-                fb: fb || '-',
-                combined: parts.join(' | ')
-            };
+            return document.getElementById('customer-discord-input').value.trim();
         }
 
         async function sendInquiryAlertToDiscord() {
             const contact = getCustomerContactInfo();
             if (!contact) {
-                showToast('กรุณากรอกชื่อ Discord หรือ Facebook อย่างน้อย 1 ช่องทางก่อนครับ', 'error');
+                showToast('กรุณากรอกชื่อ Discord หรือ Facebook เพื่อให้ร้านติดต่อกลับครับ', 'error');
                 document.getElementById('customer-discord-input').focus();
                 return;
             }
 
             const btn = document.getElementById('btn-inquiry-alert');
+            const originalHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<span>กำลังส่งแจ้งเตือนเข้า Discord ร้าน...</span>`;
+            btn.innerHTML = '<span>กำลังส่งข้อความแจ้งร้าน...</span>';
 
             const payload = {
-                username: "TFT Order Alert",
+                username: "TFT Pass Inquiry Bot",
                 embeds: [{
-                    title: "💬 ลูกค้าทักขอรายละเอียดเพิ่มเติม!",
-                    color: 11032055,
+                    title: "💬 มีลูกค้าทักมาขอรายละเอียดเพิ่มเติม!",
+                    color: 690361,
                     fields: [
-                        { name: "ช่องทางติดต่อกลับ", value: contact.combined, inline: false },
-                        { name: "บริการที่สนใจ", value: currentQuoteState.serviceName, inline: true },
-                        { name: "รายละเอียดเบื้องต้น", value: `${currentQuoteState.detailText} (${currentQuoteState.finalPrice} บาท)`, inline: true }
+                        { name: "ช่องทางติดต่อลูกค้า", value: contact, inline: true },
+                        { name: "แพ็กเกจที่ดูอยู่", value: currentQuoteState.serviceName, inline: true },
+                        { name: "รายละเอียด & ราคาประเมิน", value: `${currentQuoteState.detailText} (${currentQuoteState.finalPrice} บาท)`, inline: false }
                     ],
-                    footer: { text: "Brocolii TFT • Customer Inquiry Alert" },
                     timestamp: new Date().toISOString()
                 }]
             };
@@ -1440,29 +1329,22 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                if (!res.ok) throw new Error('Relay response error');
-                showToast('ส่งแจ้งเตือนเข้า Discord ร้านแล้ว! รอรับคำเชิญ/ข้อความกลับสักครู่นะครับ', 'success');
+                if (!res.ok) throw new Error('Relay HTTP ' + res.status);
+                showToast('ส่งคำขอเรียบร้อย! แอดมินได้รับแจ้งเตือนแล้วและจะรีบทักกลับครับ', 'success');
             } catch (err) {
-                showToast('ส่งแจ้งเตือนไม่สำเร็จ กรุณากดปุ่มเข้า Discord หรือทักเพจโดยตรงครับ', 'error');
+                showToast('ส่งแจ้งเตือนไม่สำเร็จ กรุณาทัก Discord หรือ Facebook ด้านล่างโดยตรงครับ', 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="message-circle-question" class="w-4 h-4"></i><span>ทักมาขอรายละเอียดเพิ่มเติม</span>`;
-                if (typeof lucide !== 'undefined') lucide.createIcons();
+                btn.innerHTML = originalHtml;
             }
         }
 
-        // ---------------------------------------------------------
-        // 5. QR CHECKOUT MODAL & ANTI-FAKE SLIP SCANNER
-        // ---------------------------------------------------------
-        let uploadedSlipFile = null;
-        let slipScanResult = {
-            passed: false,
-            score: 0,
-            summary: 'ยังไม่อัปโหลดสลิป'
-        };
-        const sessionSlipHashes = new Set();
-
         function openQrCheckoutModal() {
+            if (SHOP_CONFIG.QUEUE.REMAINING_SLOTS <= 0) {
+                showToast('ขณะนี้คิวปกติเต็มแล้ว กรุณากด "ทักมาขอรายละเอียดเพิ่มเติม" เพื่อจองคิวล่วงหน้าครับ', 'error');
+                return;
+            }
+
             const contact = getCustomerContactInfo();
             if (!contact) {
                 showToast('กรุณากรอกชื่อ Discord หรือ Facebook ก่อนดำเนินการชำระเงินครับ', 'error');
@@ -1470,18 +1352,11 @@
                 return;
             }
 
-            document.getElementById('checkout-qr-amount').textContent = `${currentQuoteState.finalPrice} บาท`;
-            document.getElementById('checkout-service-name').textContent = currentQuoteState.serviceName;
-            document.getElementById('checkout-detail-text').textContent = currentQuoteState.detailText;
-            document.getElementById('checkout-contact-display').textContent = contact.combined;
+            document.getElementById('modal-service-title').textContent = `${currentQuoteState.serviceName} (${currentQuoteState.detailText})`;
+            document.getElementById('modal-customer-label').textContent = `ลูกค้า: ${contact}`;
+            document.getElementById('modal-total-amount').textContent = currentQuoteState.finalPrice;
 
-            uploadedSlipFile = null;
-            slipScanResult = { passed: false, score: 0, summary: 'ยังไม่อัปโหลดสลิป' };
-            document.getElementById('checkout-slip-input').value = '';
-            document.getElementById('slip-scanner-panel').classList.add('hidden');
-            document.getElementById('slip-fraud-warning').classList.add('hidden');
-            updateConfirmPaymentButton(false, 'กรุณาอัปโหลดสลิปโอนเงินเพื่อยืนยัน');
-
+            resetSlipUploadState();
             const modal = document.getElementById('qr-checkout-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1493,17 +1368,20 @@
             modal.classList.remove('flex');
         }
 
-        function updateConfirmPaymentButton(enabled, labelText) {
-            const btn = document.getElementById('btn-confirm-payment');
-            const textEl = document.getElementById('btn-confirm-payment-text');
-            textEl.textContent = labelText;
-            if (enabled) {
-                btn.disabled = false;
-                btn.className = 'w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm hex-btn-gold flex items-center justify-center gap-2 shadow-hex-gold cursor-pointer';
-            } else {
-                btn.disabled = true;
-                btn.className = 'w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm bg-slate-700 text-slate-400 cursor-not-allowed transition flex items-center justify-center gap-2';
-            }
+        function handleQrImageFallback(imgEl) {
+            if (imgEl.dataset.fallbackApplied) return;
+            imgEl.dataset.fallbackApplied = 'true';
+            imgEl.src = 'https://placehold.co/300x300/ffffff/003D6B?text=PromptPay+QR%0A%E0%B8%99%E0%B8%B2%E0%B8%A2+%E0%B8%A0%E0%B8%B9%E0%B8%A3%E0%B8%B5+%E0%B8%AA%E0%B8%B8%E0%B8%A7%E0%B8%A3%E0%B8%A3%E0%B8%93';
+        }
+
+        function resetSlipUploadState() {
+            verifiedSlipState = { valid: false, file: null, sha256: '', ocrSummary: '', warningFlags: [] };
+            document.getElementById('slip-file-input').value = '';
+            document.getElementById('slip-file-label').textContent = 'คลิกเพื่อเลือกรูปสลิป (JPG / PNG / WEBP)';
+            document.getElementById('slip-status-box').classList.add('hidden');
+            const submitBtn = document.getElementById('btn-submit-order-slip');
+            submitBtn.disabled = true;
+            submitBtn.className = 'w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm bg-slate-700 text-slate-400 cursor-not-allowed flex items-center justify-center gap-2 transition';
         }
 
         async function computeFileSha256(file) {
@@ -1513,421 +1391,198 @@
             return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
-        async function inspectImageMetadataForEditing(file) {
-            const slice = file.slice(0, 65536);
-            const buffer = await slice.arrayBuffer();
-            const text = new TextDecoder('latin1').decode(buffer);
-            const suspiciousEditors = ['Adobe Photoshop', 'Canva', 'PicsArt', 'GIMP', 'Photopea', 'Snapseed', 'meitu'];
-            for (const editor of suspiciousEditors) {
-                if (text.toLowerCase().includes(editor.toLowerCase())) {
-                    return editor;
-                }
-            }
-            return null;
-        }
-
-        async function handleSlipUploadAndVerify(event) {
-            const file = event.target.files[0];
+        async function handleSlipFileSelected(event) {
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
 
-            uploadedSlipFile = file;
-            const panel = document.getElementById('slip-scanner-panel');
-            const previewImg = document.getElementById('checkout-slip-preview');
-            const statusTitle = document.getElementById('slip-scan-status-title');
-            const scoreBadge = document.getElementById('slip-trust-score-badge');
-            const trustBar = document.getElementById('slip-trust-bar');
-            const checklist = document.getElementById('slip-checklist');
-            const fraudWarn = document.getElementById('slip-fraud-warning');
-            const fraudReason = document.getElementById('slip-fraud-reason');
-
-            panel.classList.remove('hidden');
-            fraudWarn.classList.add('hidden');
-            statusTitle.textContent = 'กำลังสแกนตรวจสอบความถูกต้องของสลิป...';
-            statusTitle.className = 'font-bold text-xs text-hex-teal';
-            scoreBadge.textContent = '...';
-            trustBar.style.width = '30%';
-            checklist.innerHTML = `<li class="text-slate-400">⏳ กำลังตรวจโครงสร้างไฟล์ สลิปซ้ำ และอ่านข้อความบนสลิป...</li>`;
-            updateConfirmPaymentButton(false, 'กำลังสแกนสลิป กรุณารอสักครู่...');
-
-            const reader = new FileReader();
-            reader.onload = (e) => { previewImg.src = e.target.result; };
-            reader.readAsDataURL(file);
-
-            let score = 100;
-            const checks = [];
-            const warnings = [];
-
-            const fileHash = await computeFileSha256(file);
-            if (sessionSlipHashes.has(fileHash)) {
-                score -= 60;
-                checks.push('❌ ตรวจพบไฟล์สลิปซ้ำกับรายการก่อนหน้า');
-                warnings.push('ไฟล์สลิปนี้ถูกใช้งานไปแล้วในเซสชันนี้');
-            } else {
-                checks.push('✅ ไม่พบประวัติไฟล์สลิปซ้ำ');
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                showToast('รองรับเฉพาะไฟล์รูปภาพ JPG, PNG หรือ WEBP เท่านั้นครับ', 'error');
+                return;
             }
-
-            const detectedEditor = await inspectImageMetadataForEditing(file);
-            if (detectedEditor) {
-                score -= 55;
-                checks.push(`❌ พบร่องรอยโปรแกรมแต่งภาพ (${detectedEditor})`);
-                warnings.push(`ไฟล์มีข้อมูลการแก้ไขจากโปรแกรม ${detectedEditor}`);
-            } else {
-                checks.push('✅ ไม่พบร่องรอยโปรแกรมตัดต่อในข้อมูลไฟล์');
-            }
-
-            const dimensions = await new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => resolve({ w: img.width, h: img.height });
-                img.onerror = () => resolve({ w: 0, h: 0 });
-                img.src = URL.createObjectURL(file);
-            });
-
-            if (dimensions.w > 0 && dimensions.h >= dimensions.w * 1.15) {
-                checks.push(`✅ สัดส่วนภาพสลิปแนวตั้งถูกต้อง (${dimensions.w}x${dimensions.h})`);
-            } else {
-                score -= 20;
-                checks.push('⚠️ สัดส่วนภาพไม่ใช่แนวตั้งแบบสลิปธนาคารมาตรฐาน');
-            }
-
-            let ocrNote = 'ตรวจสอบข้อความเบื้องต้นแล้ว';
-            try {
-                if (typeof Tesseract !== 'undefined') {
-                    const ocrRes = await Tesseract.recognize(file, 'tha+eng');
-                    const rawText = (ocrRes.data.text || '').replace(/\s+/g, ' ');
-                    const expectedAmt = String(currentQuoteState.finalPrice);
-                    const hasName = rawText.includes('ภูรี') || rawText.includes('สุวรรณ') || rawText.toLowerCase().includes('phuri');
-                    const hasAmount = rawText.includes(expectedAmt);
-
-                    if (hasName && hasAmount) {
-                        checks.push(`✅ อ่านพบชื่อผู้รับ "ภูรี สุวรรณ" และยอด ${expectedAmt} บาท`);
-                        ocrNote = `ยืนยันชื่อผู้รับ + ยอด ${expectedAmt} บาท ตรงกัน`;
-                    } else if (hasName || hasAmount) {
-                        score -= 10;
-                        checks.push(`⚠️ อ่านข้อมูลบางส่วนตรง (${hasName ? 'พบชื่อผู้รับ' : 'พบยอดเงิน'})`);
-                        ocrNote = 'พบข้อมูลบางส่วนตรงกับรายการ';
-                    } else {
-                        score -= 25;
-                        checks.push('⚠️ OCR อ่านชื่อผู้รับหรือยอดเงินไม่ชัดเจน (แอดมินจะตรวจซ้ำในแอปธนาคาร)');
-                        ocrNote = 'OCR อ่านไม่ชัด รอแอดมินตรวจยอดจริง';
-                    }
-                }
-            } catch (ocrErr) {
-                checks.push('ℹ️ ข้ามการสแกน OCR อัตโนมัติ (แอดมินจะตรวจสลิปในแอปธนาคาร)');
-            }
-
-            score = Math.max(0, Math.min(100, score));
-            trustBar.style.width = `${score}%`;
-            scoreBadge.textContent = `${score}%`;
-            checklist.innerHTML = checks.map(c => `<li>${c}</li>`).join('');
-
-            if (score < 50) {
-                statusTitle.textContent = 'ไม่ผ่านการตรวจสอบเบื้องต้น';
-                statusTitle.className = 'font-bold text-xs text-rose-400';
-                trustBar.className = 'h-full bg-rose-500 transition-all duration-500';
-                scoreBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white';
-                fraudWarn.classList.remove('hidden');
-                fraudReason.textContent = warnings.join(' / ') || 'กรุณาอัปโหลดสลิปต้นฉบับจากแอปธนาคารโดยตรง (ห้ามแคปตัดต่อ)';
-                slipScanResult = { passed: false, score, summary: `ไม่ผ่าน (${score}%) - ${warnings.join(', ')}` };
-                updateConfirmPaymentButton(false, 'กรุณาอัปโหลดสลิปต้นฉบับที่ถูกต้อง');
-            } else {
-                statusTitle.textContent = score >= 80 ? 'สลิปผ่านการตรวจสอบเบื้องต้น' : 'ผ่านเกณฑ์ (รอแอดมินเช็กยอดธนาคาร)';
-                statusTitle.className = 'font-bold text-xs text-emerald-400';
-                trustBar.className = 'h-full bg-emerald-400 transition-all duration-500';
-                scoreBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white';
-                slipScanResult = { passed: true, score, summary: `ผ่าน (${score}%) - ${ocrNote}`, hash: fileHash };
-                updateConfirmPaymentButton(true, `ยืนยันการชำระเงิน (${currentQuoteState.finalPrice} บาท)`);
-            }
-        }
-
-        async function submitVerifiedOrder() {
-            const contact = getCustomerContactInfo();
-            if (!contact || !uploadedSlipFile || !slipScanResult.passed) {
-                showToast('ข้อมูลหรือหลักฐานสลิปยังไม่ครบถ้วนครับ', 'error');
+            if (file.size > 8 * 1024 * 1024) {
+                showToast('ขนาดไฟล์รูปภาพต้องไม่เกิน 8MB ครับ', 'error');
                 return;
             }
 
-            updateConfirmPaymentButton(false, 'กำลังส่งออเดอร์และสลิปเข้า Discord ร้าน...');
+            document.getElementById('slip-file-label').textContent = file.name;
+            const statusBox = document.getElementById('slip-status-box');
+            const verifyTitle = document.getElementById('slip-verify-title');
+            const verifyDetail = document.getElementById('slip-verify-detail');
+            const thumb = document.getElementById('slip-preview-thumb');
+            const submitBtn = document.getElementById('btn-submit-order-slip');
+
+            thumb.src = URL.createObjectURL(file);
+            statusBox.classList.remove('hidden');
+            statusBox.className = 'p-3 rounded-xl border border-amber-400/40 bg-amber-950/30 text-xs space-y-2';
+            verifyTitle.textContent = '🔍 กำลังตรวจสอบความถูกต้องของสลิป...';
+            verifyDetail.textContent = 'กำลังตรวจลายน้ำไฟล์ ข้อมูลการตัดต่อ และสแกนข้อความบนสลิป';
+            submitBtn.disabled = true;
+
+            try {
+                const sha256 = await computeFileSha256(file);
+                const usedHashes = JSON.parse(localStorage.getItem('tft_used_slip_hashes') || '[]');
+                if (usedHashes.includes(sha256)) {
+                    statusBox.className = 'p-3 rounded-xl border border-rose-500/60 bg-rose-950/50 text-xs space-y-2';
+                    verifyTitle.textContent = '❌ ตรวจพบสลิปซ้ำในระบบ';
+                    verifyDetail.textContent = 'ไฟล์สลิปนี้เคยถูกส่งใช้งานแล้ว กรุณาอัปโหลดสลิปรายการโอนล่าสุดครับ';
+                    return;
+                }
+
+                const warnings = [];
+                if (window.ExifReader) {
+                    try {
+                        const tags = await ExifReader.load(file);
+                        const software = (tags.Software && tags.Software.description) ? tags.Software.description.toLowerCase() : '';
+                        if (/photoshop|canva|picsart|snapseed|illustrator|gimp/.test(software)) {
+                            warnings.push(`พบเมทาดาตาโปรแกรมแต่งภาพ (${tags.Software.description})`);
+                        }
+                    } catch (_) {}
+                }
+
+                const imgDims = await new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => resolve({ w: img.width, h: img.height });
+                    img.onerror = () => resolve({ w: 0, h: 0 });
+                    img.src = thumb.src;
+                });
+                if (imgDims.w > 0 && imgDims.h > 0) {
+                    const ratio = imgDims.h / imgDims.w;
+                    if (ratio < 1.1 || ratio > 3.2) {
+                        warnings.push(`สัดส่วนภาพ (${imgDims.w}x${imgDims.h}) ผิดไปจากสลิปธนาคารทั่วไป`);
+                    }
+                }
+
+                let ocrSummary = 'ข้ามการอ่านข้อความอัตโนมัติ (ตรวจสอบด้วยสายตาแอดมิน)';
+                if (window.Tesseract) {
+                    try {
+                        const result = await Tesseract.recognize(file, 'tha+eng');
+                        const rawText = (result && result.data && result.data.text) ? result.data.text : '';
+                        const cleanText = rawText.replace(/\s+/g, ' ').trim();
+                        const hasBankKeyword = /(โอนเงินสำเร็จ|สำเร็จ|รหัสอ้างอิง|เลขที่รายการ|PromptPay|พร้อมเพย์|บาท|THB|ภูรี|สุวรรณ|SCB|KBank|Krungthai|Bangkok|TTB|GSB|BAY)/i.test(cleanText);
+                        if (!hasBankKeyword && cleanText.length > 10) {
+                            warnings.push('ไม่พบคำสำคัญของสลิปธนาคารจากการสแกนเบื้องต้น');
+                        }
+                        ocrSummary = cleanText ? cleanText.slice(0, 140) : 'อ่านข้อความจากภาพไม่ได้ชัดเจน';
+                    } catch (_) {}
+                }
+
+                verifiedSlipState = {
+                    valid: true,
+                    file,
+                    sha256,
+                    ocrSummary,
+                    warningFlags: warnings
+                };
+
+                if (warnings.length > 0) {
+                    statusBox.className = 'p-3 rounded-xl border border-amber-400/60 bg-amber-950/40 text-xs space-y-2';
+                    verifyTitle.textContent = '⚠️ ผ่านการตรวจเบื้องต้น (มีจุดให้แอดมินตรวจซ้ำ)';
+                    verifyDetail.textContent = warnings.join(' • ');
+                } else {
+                    statusBox.className = 'p-3 rounded-xl border border-emerald-500/60 bg-emerald-950/40 text-xs space-y-2';
+                    verifyTitle.textContent = '✅ สลิปพร้อมส่งตรวจสอบยอดโอน';
+                    verifyDetail.textContent = 'ตรวจสอบไฟล์เรียบร้อย กดปุ่มยืนยันด้านล่างเพื่อส่งเข้าห้อง Discord ของร้านได้เลย';
+                }
+
+                submitBtn.disabled = false;
+                submitBtn.className = 'w-full py-3.5 px-4 rounded-xl font-display font-bold text-sm hex-btn-gold flex items-center justify-center gap-2 shadow-hex-gold';
+            } catch (err) {
+                statusBox.className = 'p-3 rounded-xl border border-rose-500/60 bg-rose-950/50 text-xs space-y-2';
+                verifyTitle.textContent = '❌ เกิดข้อผิดพลาดในการอ่านไฟล์';
+                verifyDetail.textContent = 'กรุณาลองเลือกรูปสลิปใหม่อีกครั้งครับ';
+            }
+        }
+
+        async function submitOrderWithSlip() {
+            if (!verifiedSlipState.valid || !verifiedSlipState.file) {
+                showToast('กรุณาอัปโหลดรูปสลิปให้เรียบร้อยก่อนกดยืนยันครับ', 'error');
+                return;
+            }
+
+            const contact = getCustomerContactInfo();
+            const submitBtn = document.getElementById('btn-submit-order-slip');
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>กำลังส่งออเดอร์และสลิป...</span>';
 
             const extras = [];
-            if (currentQuoteState.isPromo99) extras.push(`🔥 ใช้สิทธิ์โปรฯ 5 คนแรก (${SHOP_CONFIG.PRICES.THANKYOU_20_PROMO} บาท)`);
-            if (currentQuoteState.isExpress) extras.push(`⚡ คิวเร่งด่วน (+${SHOP_CONFIG.PRICES.EXPRESS_PERCENT}%)`);
+            if (currentQuoteState.isOver10Thankyou) extras.push(`🎮 เล่นไปแล้ว > 10 เกม (ราคาพิเศษ ${SHOP_CONFIG.PRICES.THANKYOU_20_OVER10} บาท)`);
+            else if (currentQuoteState.isPromo99) extras.push(`🔥 ใช้สิทธิ์โปรฯ 5 คนแรก (${SHOP_CONFIG.PRICES.THANKYOU_20_PROMO} บาท)`);
+            if (currentQuoteState.isExpress) extras.push(`⚡ คิวเร่งด่วน (จำกัด 1 คิว • +${SHOP_CONFIG.PRICES.EXPRESS_PERCENT}%)`);
             if (currentQuoteState.isStream) extras.push('🎥 ขอสตรีมส่วนตัวใน Discord');
 
             const discordPayload = {
-                username: "TFT Order & Slip Alert",
+                username: "TFT Pass Order Bot",
                 embeds: [{
-                    title: "💰 มีออเดอร์ใหม่พร้อมสลิปโอนเงิน!",
-                    color: 65465,
+                    title: "🛒 มีออเดอร์ใหม่พร้อมสลิปโอนเงิน!",
+                    color: verifiedSlipState.warningFlags.length > 0 ? 15844367 : 3066993,
                     fields: [
-                        { name: "แพ็กเกจบริการ", value: currentQuoteState.serviceName, inline: true },
-                        { name: "ยอดโอนสุทธิ", value: `**${currentQuoteState.finalPrice} บาท**`, inline: true },
-                        { name: "รายละเอียดงาน", value: currentQuoteState.detailText, inline: false },
-                        { name: "ออปชันเสริม", value: extras.length ? extras.join('\n') : 'ไม่มี', inline: false },
-                        { name: "ช่องทางติดต่อกลับ (ส่งคำเชิญ)", value: contact.combined, inline: false },
-                        { name: "ผลตรวจสลิปอัตโนมัติ", value: slipScanResult.summary, inline: false }
+                        { name: "ลูกค้า (Discord / FB)", value: contact, inline: true },
+                        { name: "ยอดชำระสุทธิ", value: `${currentQuoteState.finalPrice} บาท`, inline: true },
+                        { name: "แพ็กเกจบริการ", value: `${currentQuoteState.serviceName}\n${currentQuoteState.detailText}`, inline: false },
+                        { name: "ตัวเลือกเพิ่มเติม", value: extras.length > 0 ? extras.join('\n') : 'ไม่มี', inline: false },
+                        { name: "ผลสแกนสลิปเบื้องต้น", value: verifiedSlipState.warningFlags.length > 0 ? `⚠️ ${verifiedSlipState.warningFlags.join(' | ')}` : '✅ ปกติ', inline: false },
+                        { name: "ข้อความ OCR ย่อ", value: verifiedSlipState.ocrSummary || '-', inline: false }
                     ],
-                    footer: { text: "กรุณาเช็กยอดเงินเข้าแอปธนาคารก่อนส่งคำเชิญ Discord" },
+                    footer: { text: `SHA256: ${verifiedSlipState.sha256.slice(0, 16)}...` },
                     timestamp: new Date().toISOString()
                 }]
             };
 
-            try {
-                const formData = new FormData();
-                formData.append('payload_json', JSON.stringify(discordPayload));
-                formData.append('file', uploadedSlipFile, uploadedSlipFile.name || 'slip.jpg');
+            const formData = new FormData();
+            formData.append('payload_json', JSON.stringify(discordPayload));
+            formData.append('file', verifiedSlipState.file, verifiedSlipState.file.name);
 
-                const res = await fetch(SHOP_CONFIG.RELAY_URL, {
+            try {
+                const response = await fetch(SHOP_CONFIG.RELAY_URL, {
                     method: 'POST',
                     body: formData
                 });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
 
-                if (!res.ok) throw new Error('Failed to send order to relay');
-
-                if (slipScanResult.hash) {
-                    sessionSlipHashes.add(slipScanResult.hash);
-                }
+                const usedHashes = JSON.parse(localStorage.getItem('tft_used_slip_hashes') || '[]');
+                usedHashes.push(verifiedSlipState.sha256);
+                localStorage.setItem('tft_used_slip_hashes', JSON.stringify(usedHashes.slice(-50)));
 
                 closeQrCheckoutModal();
-                showToast('ส่งออเดอร์และสลิปสำเร็จ! ทางร้านจะส่งคำเชิญและทักกลับตามช่องทางที่แจ้งไว้ครับ', 'success');
+                showToast('ส่งออเดอร์และสลิปสำเร็จ! แอดมินจะตรวจยอดเงินและทัก Discord/FB กลับไปทันทีครับ', 'success');
             } catch (err) {
-                showToast('เกิดข้อผิดพลาดในการส่งสลิป กรุณาลองอีกครั้งหรือทัก Discord/เพจ โดยตรงครับ', 'error');
-                updateConfirmPaymentButton(true, `ยืนยันการชำระเงิน (${currentQuoteState.finalPrice} บาท)`);
+                showToast('ส่งข้อมูลไม่สำเร็จ กรุณาลองกดอีกครั้งหรือติดต่อแอดมินผ่าน Discord/Facebook ครับ', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
             }
         }
 
-        // ---------------------------------------------------------
-        // 6. CREDIT & PROOF SHOWCASE
-        // ---------------------------------------------------------
-        const creditsData = [
-            {
-                id: '#TFT-001',
-                category: 'event',
-                title: 'ภารกิจขอบคุณ 20 เกม (รับ Chibi Mythic)',
-                before: '0 / 20 เกม',
-                after: '20 / 20 เกม (ได้กล่อง Chibi)',
-                customer: 'คุณ N***x (Server TH)',
-                duration: '1 วัน 4 ชม.',
-                date: '13 ธ.ค. 2026',
-                review: 'ปั่นไวมากครับ กดแลกรับ Chibi Mythic ฟรีเรียบร้อย แถมได้เลเวลพาสเพิ่มมาด้วย คุ้มสุดๆ',
-                proofImg: '',
-                isPlaceholder: false
-            },
-            {
-                id: '#TFT-002',
-                category: 'pass',
-                title: 'เหมาพาส Prismatic Tour (40 เวล)',
-                before: 'LV. 12',
-                after: 'LV. 40 (ครบทุกขั้น)',
-                customer: 'คุณ B***z (Server TH)',
-                duration: '1 วัน 18 ชม.',
-                date: '13 ธ.ค. 2026',
-                review: 'เก็บครบถึงเวล 40 ได้ Star Shards กับ Treasure Tokens ครบทุกเม็ด ไม่แตะของในไอดีเลยครับ',
-                proofImg: '',
-                isPlaceholder: false
-            },
-            {
-                id: '#TFT-003',
-                category: 'event',
-                title: 'เก็บคอลเลกชันทัวร์ TFT ครบ 360 แต้ม',
-                before: '80 / 360 แต้ม',
-                after: '360 / 360 แต้ม (ครบ 3 ช่วง)',
-                customer: 'คุณ P***m (Server TH)',
-                duration: '1 วัน 8 ชม.',
-                date: '14 ธ.ค. 2026',
-                review: 'ไม่มีเวลาเล่นเองช่วงทำงาน จ้างร้านเก็บครบทั้งการแสดงเปิด องค์หลัก อังกอร์ ครบทุกช่องครับ',
-                proofImg: '',
-                isPlaceholder: false
-            },
-            {
-                id: '#TFT-004',
-                category: 'placeholder',
-                title: 'พื้นที่เตรียมลงเครดิตส่งงานถัดไป',
-                before: 'รออัปเดต',
-                after: 'พร้อมรับคิว',
-                customer: 'ลูกค้าคิวถัดไปของคุณ',
-                duration: '-',
-                date: 'พร้อมอัปเดต',
-                review: 'ช่องสำหรับอัปเดตผลงานส่งงานจริงและรูปหลักฐานการปิดออเดอร์ถัดไปของทางร้าน',
-                proofImg: '',
-                isPlaceholder: true
-            },
-            {
-                id: '#TFT-005',
-                category: 'placeholder',
-                title: 'พื้นที่เตรียมลงเครดิตส่งงานถัดไป',
-                before: 'รออัปเดต',
-                after: 'พร้อมรับคิว',
-                customer: 'ลูกค้าคิวถัดไปของคุณ',
-                duration: '-',
-                date: 'พร้อมอัปเดต',
-                review: 'ช่องสำหรับอัปเดตผลงานส่งงานจริงและรูปหลักฐานการปิดออเดอร์ถัดไปของทางร้าน',
-                proofImg: '',
-                isPlaceholder: true
-            }
-        ];
-
-        let currentFilter = 'all';
-
-        function filterCredits(cat) {
-            currentFilter = cat;
-            document.querySelectorAll('.credit-filter-btn').forEach(btn => {
-                btn.className = 'credit-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-hex-card text-slate-300 border border-white/10 hover:border-hex-gold/50 transition';
-            });
-            const activeTab = document.getElementById(`filter-${cat}`);
-            if (activeTab) {
-                activeTab.className = 'credit-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-hex-gold text-hex-dark font-semibold transition';
-            }
-            renderCredits();
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+                error: 'bg-rose-950/95 border-rose-500/60 text-rose-100',
+                info: 'bg-slate-900/95 border-amber-400/50 text-amber-100'
+            };
+            toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl text-xs leading-relaxed transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
         }
+        // #endregion
 
-        function renderCredits() {
-            const grid = document.getElementById('credits-grid');
-            const verifiedCount = creditsData.filter(c => !c.isPlaceholder).length;
-            document.getElementById('nav-credit-count').textContent = verifiedCount;
-            document.getElementById('count-all').textContent = creditsData.length;
-
-            const filtered = creditsData.filter(item => {
-                if (currentFilter === 'all') return true;
-                return item.category === currentFilter;
-            });
-
-            grid.innerHTML = filtered.map(item => {
-                if (item.isPlaceholder) {
-                    return `
-                        <div class="rounded-2xl p-6 border-2 border-dashed border-hex-prism/35 bg-hex-card/30 flex flex-col justify-between items-center text-center min-h-[270px] hover:border-hex-teal/60 transition">
-                            <div class="w-12 h-12 rounded-full bg-hex-prism/15 text-purple-300 flex items-center justify-center mt-2">
-                                <i data-lucide="sparkles" class="w-6 h-6"></i>
-                            </div>
-                            <div class="my-3">
-                                <span class="text-xs font-mono text-hex-teal">${item.id}</span>
-                                <h4 class="font-display font-semibold text-base text-slate-200 mt-1">${item.title}</h4>
-                                <p class="text-xs text-slate-400 mt-1.5 max-w-xs">${item.review}</p>
-                            </div>
-                            <span class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-400 border border-white/10">รออัปเดตผลงานใหม่</span>
-                        </div>
-                    `;
-                }
-
-                const badgeColor = item.category === 'pass' 
-                    ? 'bg-hex-gold/20 text-hex-goldBright border-hex-gold/40' 
-                    : 'bg-purple-500/20 text-purple-300 border-purple-500/40';
-                const badgeLabel = item.category === 'pass' ? 'Prismatic Pass' : 'Event / Chibi';
-
-                const imgThumbHtml = item.proofImg 
-                    ? `<div class="mb-3 rounded-xl overflow-hidden border border-white/10 h-32 bg-hex-dark relative group cursor-pointer" onclick="openProofModal('${item.id}')">
-                           <img src="${item.proofImg}" alt="${item.id}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                           <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-xs text-white font-medium">
-                               คลิกเพื่อขยายรูปส่งงาน
-                           </div>
-                       </div>` 
-                    : '';
-
-                return `
-                    <div class="hex-card rounded-2xl p-6 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="font-mono text-xs font-bold text-hex-teal">${item.id}</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${badgeColor}">${badgeLabel}</span>
-                            </div>
-
-                            <h3 class="font-display font-bold text-lg text-white mb-3">${item.title}</h3>
-
-                            ${imgThumbHtml}
-
-                            <div class="p-3 rounded-xl bg-hex-dark/90 border border-white/10 mb-3">
-                                <div class="flex items-center justify-between text-xs mb-1.5 gap-1">
-                                    <span class="text-slate-400">${item.before}</span>
-                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-hex-goldBright flex-shrink-0"></i>
-                                    <span class="font-bold text-hex-teal text-right">${item.after}</span>
-                                </div>
-                                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                                    <div class="h-full w-full bg-gradient-to-r from-purple-500 via-hex-teal to-hex-goldBright rounded-full"></div>
-                                </div>
-                            </div>
-
-                            <p class="text-xs text-slate-300 italic leading-relaxed mb-4">
-                                "${item.review}"
-                            </p>
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-400 pb-3 border-b border-white/10 mb-3">
-                                <span class="flex items-center gap-1 text-emerald-400 font-medium">
-                                    <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
-                                    ${item.customer}
-                                </span>
-                                <span>ใช้เวลา: ${item.duration}</span>
-                            </div>
-
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="openProofModal('${item.id}')" class="flex-1 py-2 rounded-xl text-xs font-semibold hex-btn-teal flex items-center justify-center gap-1.5">
-                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                    <span>ดูหลักฐานส่งงาน</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-
-        function openProofModal(orderId) {
-            const item = creditsData.find(c => c.id === orderId);
-            if (!item) return;
-
-            document.getElementById('modal-proof-title').textContent = `${item.id} — ${item.title}`;
-            document.getElementById('modal-proof-date').textContent = `วันที่ส่งงาน: ${item.date}`;
-            document.getElementById('modal-proof-before').textContent = item.before;
-            document.getElementById('modal-proof-after').textContent = item.after;
-            document.getElementById('modal-proof-customer').textContent = item.customer;
-            document.getElementById('modal-proof-duration').textContent = item.duration;
-            document.getElementById('modal-proof-review').textContent = `"${item.review}"`;
-
-            const imgBox = document.getElementById('modal-proof-image-box');
-            const imgEl = document.getElementById('modal-proof-img');
-            if (item.proofImg) {
-                imgEl.src = item.proofImg;
-                imgBox.classList.remove('hidden');
-            } else {
-                imgBox.classList.add('hidden');
-            }
-
-            const modal = document.getElementById('proof-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeProofModal() {
-            const modal = document.getElementById('proof-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // ---------------------------------------------------------
-        // 7. FAQ ACCORDION & CONTACT COPY
-        // ---------------------------------------------------------
-        function toggleFaq(num) {
-            const ans = document.getElementById(`faq-ans-${num}`);
-            const icon = document.getElementById(`faq-icon-${num}`);
-            ans.classList.toggle('hidden');
-            icon.classList.toggle('rotate-180');
-        }
-
-        function copyContactById(type) {
-            if (type === 'discord') {
-                copyToClipboard(SHOP_CONFIG.DISCORD_INVITE, 'คัดลอกลิงก์ Discord Server แล้ว!');
-            } else if (type === 'fb') {
-                copyToClipboard(SHOP_CONFIG.FACEBOOK_PAGE, 'คัดลอกลิงก์เพจ Facebook แล้ว!');
-            }
-        }
-
+        // #region F. BOOTSTRAP ON LOAD (เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ)
         window.addEventListener('DOMContentLoaded', () => {
             initShopVisuals();
-            updateCalculator();
             renderCredits();
+            setCalcService('full_pass');
+            if (window.lucide) {
+                lucide.createIcons();
+            }
         });
+        // #endregion
     </script>
 </body>
 </html>
