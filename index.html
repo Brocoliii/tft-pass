@@ -1560,6 +1560,10 @@
                     const formData = new FormData();
                     formData.append('payload_json', JSON.stringify(discordPayload));
                     formData.append('files[0]', selectedSlipFile, selectedSlipFile.name);
+                    formData.append('queue_meta', JSON.stringify({
+                        isExpress: currentOrderSnapshot.expressText.includes('เร่งด่วน'),
+                        usedPromo99: currentService === 'thankyou_20' && document.getElementById('opt-promo99').checked
+                    }));
 
                     try {
                         const response = await fetch(SHOP_CONFIG.RELAY_URL, {
@@ -1571,8 +1575,11 @@
                             throw new Error(`HTTP ${response.status}`);
                         }
 
+                        // อัปเดตตัวเลขคิวบนหน้าเว็บทันทีหลังส่งสลิปสำเร็จ
+                        await syncLiveShopStatusFromWorker();
+
                         closeQrCheckoutModal();
-                        showToast('ส่งสลิปและรายละเอียดคิวเข้าห้องแอดมินสำเร็จ! แอดมินจะรีบติดต่อกลับครับ');
+                        showToast('ส่งสลิปและจองคิวอัตโนมัติสำเร็จ! แอดมินจะรีบติดต่อกลับครับ');
 
                         selectedSlipFile = null;
                         document.getElementById('slip-file-input').value = '';
